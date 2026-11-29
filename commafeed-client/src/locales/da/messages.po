@@ -575,6 +575,10 @@ msgstr "Indlæser tags..."
 msgid "Log in"
 msgstr "Log ind"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Log ind med SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Log ud"

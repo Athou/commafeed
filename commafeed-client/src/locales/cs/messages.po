@@ -575,6 +575,10 @@ msgstr "Načítání značek..."
 msgid "Log in"
 msgstr "Přihlaste se"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Přihlásit se přes SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Odhlášení"

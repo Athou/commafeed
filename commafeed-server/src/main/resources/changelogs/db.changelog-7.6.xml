@@ -50,4 +50,15 @@
         </createIndex>
     </changeSet>
 
+    <changeSet id="add-users-oidc-identity" author="athou">
+        <addColumn tableName="USERS">
+            <column name="oidcIssuer" type="VARCHAR(255)"/>
+            <column name="oidcSubject" type="VARCHAR(255)"/>
+        </addColumn>
+        <createIndex indexName="users_oidc_identity_index" tableName="USERS" unique="true">
+            <column name="oidcIssuer"/>
+            <column name="oidcSubject"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

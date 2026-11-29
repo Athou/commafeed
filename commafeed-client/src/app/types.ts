@@ -241,6 +241,7 @@ export interface ServerInfo {
     initialSetupRequired: boolean
     minimumPasswordLength: number
     pushNotificationsEnabled: boolean
+    oidcEnabled: boolean
 }
 
 export interface SharingSettings {

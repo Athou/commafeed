@@ -79,6 +79,22 @@ meaning that you will have to log back in after each restart of the application.
 `QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY` variable to a fixed value (min. 16 characters).
 All other Quarkus settings can be found [here](https://quarkus.io/guides/all-config).
 
+### OpenID Connect (OIDC)
+
+CommaFeed can delegate authentication to an OpenID Connect provider. To enable it,
+set the following variables:
+
+- `QUARKUS_OIDC_TENANT_ENABLED=true`
+- `QUARKUS_OIDC_AUTH_SERVER_URL`
+- `QUARKUS_OIDC_CLIENT_ID`
+- `QUARKUS_OIDC_CREDENTIALS_SECRET`
+
+The redirect URI to register with the provider is `<your commafeed url>/oidc/login`.
+
+Users are created on first login and their username is taken from the first available of these claims: `upn`,
+`preferred_username`, `sub`. To use another claim instead, set `QUARKUS_OIDC_TOKEN_PRINCIPAL_CLAIM`.
+If a local user with the same name already exists, the login is rejected.
+
 ### Updates
 
 When CommaFeed is up and running, you can subscribe to [this feed](https://github.com/Athou/commafeed/releases.atom) to be notified of new releases.

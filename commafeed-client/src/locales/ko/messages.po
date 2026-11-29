@@ -575,6 +575,10 @@ msgstr "태그 로드 중..."
 msgid "Log in"
 msgstr "로그인"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "SSO로 로그인"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "로그아웃"

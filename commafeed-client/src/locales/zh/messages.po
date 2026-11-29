@@ -575,6 +575,10 @@ msgstr "正在加载标签..."
 msgid "Log in"
 msgstr "登录"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "使用 SSO 登录"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "注销"

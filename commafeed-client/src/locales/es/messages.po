@@ -576,6 +576,10 @@ msgstr "Cargando etiquetas..."
 msgid "Log in"
 msgstr "Iniciar sesión"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Iniciar sesión con SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Cerrar sesión"

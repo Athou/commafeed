@@ -575,6 +575,10 @@ msgstr "Címkék betöltése..."
 msgid "Log in"
 msgstr "Jelentkezzen be"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Bejelentkezés SSO-val"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Kijelentkezés"

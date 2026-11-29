@@ -575,6 +575,10 @@ msgstr "Tags laden..."
 msgid "Log in"
 msgstr "Inloggen"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Inloggen met SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Uitloggen"

@@ -55,4 +55,12 @@ public class User extends AbstractModel {
     @Column private Instant recoverPasswordTokenDate;
 
     @Column private Instant lastForceRefresh;
+
+    /** issuer of the OIDC provider this user is linked to, null if the user is not an OIDC user */
+    @Column(length = 255)
+    private String oidcIssuer;
+
+    /** subject of this user at the OIDC provider, null if the user is not an OIDC user */
+    @Column(length = 255)
+    private String oidcSubject;
 }

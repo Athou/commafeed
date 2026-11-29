@@ -575,6 +575,10 @@ msgstr "Chargement des marqueurs..."
 msgid "Log in"
 msgstr "Connexion"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Connexion avec SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Déconnexion"

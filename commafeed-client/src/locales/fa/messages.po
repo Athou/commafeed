@@ -575,6 +575,10 @@ msgstr "بارگیری برچسب ها..."
 msgid "Log in"
 msgstr "وارد شوید"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "ورود با SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "خروج"

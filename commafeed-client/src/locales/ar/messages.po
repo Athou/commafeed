@@ -575,6 +575,10 @@ msgstr "تحميل العلامات ..."
 msgid "Log in"
 msgstr "تسجيل الدخول"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "تسجيل الدخول عبر SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "تسجيل الخروج"

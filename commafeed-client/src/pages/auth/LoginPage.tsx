@@ -88,6 +88,11 @@ export function LoginPage() {
                         <Button type="submit" loading={login.loading}>
                             <Trans>Log in</Trans>
                         </Button>
+                        {serverInfos?.oidcEnabled && (
+                            <Button component="a" href="oidc/login" variant="default">
+                                <Trans>Log in with SSO</Trans>
+                            </Button>
+                        )}
                         {serverInfos?.allowRegistrations && (
                             <Center>
                                 <Group>

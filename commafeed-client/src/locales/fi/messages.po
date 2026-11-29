@@ -575,6 +575,10 @@ msgstr "Ladataan tunnisteita..."
 msgid "Log in"
 msgstr "Kirjaudu sisään"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Kirjaudu sisään SSO:lla"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Uloskirjautuminen"

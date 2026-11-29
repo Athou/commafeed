@@ -1,5 +1,7 @@
 package com.commafeed.security.mechanism;
 
+import com.commafeed.security.identity.DatabaseApiKeyIdentityProvider;
+
 import io.quarkus.security.credential.TokenCredential;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -50,7 +52,7 @@ public class GoogleReaderAuthenticationMechanism implements HttpAuthenticationMe
             return Uni.createFrom().optional(Optional.empty());
         }
 
-        TokenCredential credential = new TokenCredential(apiKey, "apiKey");
+        TokenCredential credential = new TokenCredential(apiKey, DatabaseApiKeyIdentityProvider.TOKEN_TYPE);
         TokenAuthenticationRequest request = new TokenAuthenticationRequest(credential);
         return identityProviderManager.authenticate(request);
     }

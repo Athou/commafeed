@@ -575,6 +575,10 @@ msgstr "Wrthi'n llwytho tagiau..."
 msgid "Log in"
 msgstr "Mewngofnodi"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Mewngofnodi gydag SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Allgofnodi"

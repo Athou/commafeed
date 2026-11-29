@@ -575,6 +575,10 @@ msgstr "タグを読み込んでいます..."
 msgid "Log in"
 msgstr "ログイン"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "SSOでログイン"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "ログアウト"

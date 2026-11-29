@@ -575,6 +575,10 @@ msgstr "Laster tagger..."
 msgid "Log in"
 msgstr "Logg inn"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Logg inn med SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Logg ut"

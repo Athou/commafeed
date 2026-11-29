@@ -1,5 +1,7 @@
 package com.commafeed.security.mechanism;
 
+import com.commafeed.security.identity.DatabaseApiKeyIdentityProvider;
+
 import io.quarkus.security.credential.TokenCredential;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.security.identity.SecurityIdentity;
@@ -18,6 +20,9 @@ import java.util.Set;
 @Singleton
 public class ApiKeyAuthenticationMechanism implements HttpAuthenticationMechanism {
 
+    /** name of the query parameter containing the api key */
+    public static final String API_KEY_PARAM = "apiKey";
+
     @Override
     public Uni<SecurityIdentity> authenticate(RoutingContext context, IdentityProviderManager identityProviderManager) {
         // only authorize api key for GET requests
@@ -25,12 +30,12 @@ public class ApiKeyAuthenticationMechanism implements HttpAuthenticationMechanis
             return Uni.createFrom().optional(Optional.empty());
         }
 
-        String apiKey = context.request().getParam("apiKey");
+        String apiKey = context.request().getParam(API_KEY_PARAM);
         if (apiKey == null) {
             return Uni.createFrom().optional(Optional.empty());
         }
 
-        TokenCredential token = new TokenCredential(apiKey, "apiKey");
+        TokenCredential token = new TokenCredential(apiKey, DatabaseApiKeyIdentityProvider.TOKEN_TYPE);
         TokenAuthenticationRequest request = new TokenAuthenticationRequest(token);
         return identityProviderManager.authenticate(request);
     }

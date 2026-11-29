@@ -575,6 +575,10 @@ msgstr "Laddar taggar..."
 msgid "Log in"
 msgstr "Logga in"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Logga in med SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Logga ut"

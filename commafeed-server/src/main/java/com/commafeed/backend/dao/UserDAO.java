@@ -34,6 +34,19 @@ public class UserDAO extends GenericDAO<User> {
                 .getSingleResultOrNull();
     }
 
+    public User findByOidcIdentity(String issuer, String subject) {
+        return query(
+                        new CriteriaDefinition<>(getEntityManager(), User.class) {
+                            {
+                                var user = from(User.class);
+                                where(
+                                        equal(user.get(User_.oidcIssuer), issuer),
+                                        equal(user.get(User_.oidcSubject), subject));
+                            }
+                        })
+                .getSingleResultOrNull();
+    }
+
     public User findByEmail(String email) {
         return findByIgnoreCase(User_.email, email);
     }

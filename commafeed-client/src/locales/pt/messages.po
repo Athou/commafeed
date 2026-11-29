@@ -575,6 +575,10 @@ msgstr "Carregando tags..."
 msgid "Log in"
 msgstr "Entrar"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Entrar com SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Sair"

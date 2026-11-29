@@ -575,6 +575,10 @@ msgstr "Загрузка тегов..."
 msgid "Log in"
 msgstr "Войти"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Войти через SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Выйти"

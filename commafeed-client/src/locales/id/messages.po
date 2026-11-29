@@ -575,6 +575,10 @@ msgstr "Memuat tag..."
 msgid "Log in"
 msgstr "Masuk"
 
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Masuk dengan SSO"
+
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
 msgstr "Keluar"

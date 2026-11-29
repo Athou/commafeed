@@ -27,6 +27,8 @@ import java.util.stream.Collectors;
 @Singleton
 public class DatabaseApiKeyIdentityProvider implements IdentityProvider<TokenAuthenticationRequest> {
 
+    public static final String TOKEN_TYPE = "apiKey";
+
     private final UnitOfWork unitOfWork;
     private final UserService userService;
 
@@ -38,6 +40,11 @@ public class DatabaseApiKeyIdentityProvider implements IdentityProvider<TokenAut
     @Override
     public Uni<SecurityIdentity> authenticate(
             TokenAuthenticationRequest request, AuthenticationRequestContext context) {
+        // let other providers (e.g. oidc) handle their own tokens
+        if (!TOKEN_TYPE.equals(request.getToken().getType())) {
+            return Uni.createFrom().nullItem();
+        }
+
         return context.runBlocking(() -> {
             Optional<User> user = unitOfWork.call(() -> userService.login(request.getToken().getToken()));
             if (user.isEmpty()) {

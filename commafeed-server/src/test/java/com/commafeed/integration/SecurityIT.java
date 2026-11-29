@@ -10,6 +10,7 @@ import com.commafeed.frontend.model.request.AdminSaveUserRequest;
 import com.commafeed.frontend.model.request.MarkRequest;
 import com.commafeed.frontend.model.request.ProfileModificationRequest;
 import com.commafeed.frontend.model.request.SubscribeRequest;
+import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
@@ -164,7 +165,7 @@ class SecurityIT extends BaseIT {
                 RestAssured.given()
                         .queryParam("id", subscriptionId)
                         .queryParam("readType", "unread")
-                        .queryParam("apiKey", apiKey)
+                        .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
                         .get("rest/feed/entries")
                         .then()
                         .statusCode(HttpStatus.SC_OK)
@@ -179,7 +180,7 @@ class SecurityIT extends BaseIT {
         RestAssured.given()
                 .body(markRequest)
                 .contentType(ContentType.JSON)
-                .queryParam("apiKey", apiKey)
+                .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
                 .post("rest/entry/mark")
                 .then()
                 .statusCode(HttpStatus.SC_UNAUTHORIZED);

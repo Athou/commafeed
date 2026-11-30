@@ -71,29 +71,7 @@ CommaFeed also supports:
 All [CommaFeed settings](https://athou.github.io/commafeed/documentation) are
 optional and have sensible default values.
 
-Settings are overrideable with environment variables. For instance, `commafeed.feed-refresh.interval-empirical` can be
-set with the `COMMAFEED_FEED_REFRESH_INTERVAL_EMPIRICAL` variable.
-
-When logging in, credentials are stored in an encrypted cookie. The encryption key is randomly generated at startup,
-meaning that you will have to log back in after each restart of the application. To prevent this, you can set the
-`QUARKUS_HTTP_AUTH_SESSION_ENCRYPTION_KEY` variable to a fixed value (min. 16 characters).
-All other Quarkus settings can be found [here](https://quarkus.io/guides/all-config).
-
-### OpenID Connect (OIDC)
-
-CommaFeed can delegate authentication to an OpenID Connect provider. To enable it,
-set the following variables:
-
-- `QUARKUS_OIDC_TENANT_ENABLED=true`
-- `QUARKUS_OIDC_AUTH_SERVER_URL`
-- `QUARKUS_OIDC_CLIENT_ID`
-- `QUARKUS_OIDC_CREDENTIALS_SECRET`
-
-The redirect URI to register with the provider is `<your commafeed url>/oidc/login`.
-
-Users are created on first login and their username is taken from the first available of these claims: `upn`,
-`preferred_username`, `sub`. To use another claim instead, set `QUARKUS_OIDC_TOKEN_PRINCIPAL_CLAIM`.
-If a local user with the same name already exists, the login is rejected.
+See the [README](https://github.com/Athou/commafeed/) on GitHub for more configuration information.
 
 ### Updates
 
@@ -109,12 +87,3 @@ Tags are of the form `<version>-<database>[-jvm]` where:
     - `master` (always points to the latest git commit)
 - `<database>` is the database to use (`h2`, `postgresql`, `mysql` or `mariadb`)
 - `-jvm` is optional and indicates that CommaFeed is running on a JVM, and not compiled natively.
-
-## FAQ
-
-### Getting "Access to local address blocked" when adding a feed
-
-CommaFeed blocks access to local resources by default to prevent [SSRF](https://en.wikipedia.org/wiki/Server-side_request_forgery) attacks.
-If you want to subscribe to feeds that are only available on your local network, you can disable this security measure by setting the `COMMAFEED_HTTP_CLIENT_BLOCK_LOCAL_ADDRESSES` variable to `false`.
-Do this only if you trust all users of your CommaFeed instance not to access private resources.
-

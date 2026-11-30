@@ -77,6 +77,10 @@ public interface CommaFeedConfiguration {
     @ConfigDocSection
     Users users();
 
+    /** OpenID Connect settings. */
+    @ConfigDocSection
+    Oidc oidc();
+
     /** Websocket settings. */
     @ConfigDocSection
     Websocket websocket();
@@ -339,6 +343,19 @@ public interface CommaFeedConfiguration {
         /** Whether to create a demo account the first time the app starts. */
         @WithDefault("false")
         boolean createDemoAccount();
+    }
+
+    interface Oidc {
+        /**
+         * Name of the OpenID Connect role that grants admin rights in CommaFeed.
+         *
+         * <p>The admin role of OpenID Connect users is synchronized with the identity provider on each login: users
+         * with this role become admins, users without it lose their admin rights.
+         *
+         * <p>Roles are read from the claim configured with 'quarkus.oidc.roles.role-claim-path' ('groups' by default).
+         */
+        @WithDefault("commafeed-admin")
+        String adminRole();
     }
 
     interface Websocket {

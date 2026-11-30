@@ -1,8 +1,11 @@
 package com.commafeed.security.identity;
 
+import com.commafeed.CommaFeedConfiguration;
 import com.commafeed.backend.dao.UnitOfWork;
 import com.commafeed.backend.dao.UserDAO;
+import com.commafeed.backend.dao.UserRoleDAO;
 import com.commafeed.backend.model.User;
+import com.commafeed.backend.model.UserRole;
 import com.commafeed.backend.model.UserRole.Role;
 import com.commafeed.backend.service.UserService;
 import com.commafeed.backend.service.db.DatabaseStartupService;
@@ -33,8 +36,10 @@ public class OidcIdentityAugmentor implements SecurityIdentityAugmentor {
 
     private final UnitOfWork unitOfWork;
     private final UserDAO userDAO;
+    private final UserRoleDAO userRoleDAO;
     private final UserService userService;
     private final DatabaseStartupService databaseStartupService;
+    private final CommaFeedConfiguration config;
 
     @Override
     public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
@@ -69,11 +74,23 @@ public class OidcIdentityAugmentor implements SecurityIdentityAugmentor {
                         throw new AuthenticationFailedException("user disabled");
                     }
 
+                    syncAdminRole(identity, user);
                     userService.performPostLoginActivities(user);
                     return QuarkusSecurityIdentity.builder()
                             .setPrincipal(new QuarkusPrincipal(SessionPrincipal.of(user).toName()))
                             .addRoles(userService.getRoles(user).stream().map(Enum::name).collect(Collectors.toSet()))
                             .build();
                 }));
+    }
+
+    /** grant or revoke the admin role according to the roles of the oidc identity */
+    private void syncAdminRole(SecurityIdentity identity, User user) {
+        boolean shouldBeAdmin = identity.hasRole(config.oidc().adminRole());
+        List<UserRole> adminRoles = userRoleDAO.findAll(user).stream().filter(r -> r.getRole() == Role.ADMIN).toList();
+        if (shouldBeAdmin && adminRoles.isEmpty()) {
+            userRoleDAO.persist(new UserRole(user, Role.ADMIN));
+        } else if (!shouldBeAdmin && !adminRoles.isEmpty()) {
+            userRoleDAO.delete(adminRoles);
+        }
     }
 }

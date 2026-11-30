@@ -140,6 +140,12 @@ Users are created on first login and their username is taken from the first avai
 `preferred_username`, `sub`. To use another claim instead, set `quarkus.oidc.token.principal-claim`.
 If a local user with the same name already exists, the login is rejected.
 
+The admin role of OIDC users is managed by the provider and synchronized on each login: users with the
+`commafeed-admin` role become admins, users without it lose their admin rights. To use another role name, set
+`commafeed.oidc.admin-role`. Roles are read from the `groups` claim by default, use `quarkus.oidc.roles.role-claim-path` to read
+them from another claim, and `quarkus.oidc.roles.source=accesstoken` if your provider
+only includes roles in the access token.
+
 ### Updates
 
 When CommaFeed is up and running, you can subscribe to [this feed](https://github.com/Athou/commafeed/releases.atom) to be notified of new releases.

@@ -124,6 +124,10 @@ msgstr "Biztosan olvasottként szeretné megjelölni a(z) <0>{sourceLabel}</0> �
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "Biztosan olvasottként szeretné megjelölni a(z) <0>{sourceLabel}</0> {threshold} napjánál régebbi bejegyzéseket?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "Biztosan visszavonja az API-kulcsát? Az azt használó alkalmazások többé nem férnek hozzá a fiókjához."
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "Biztosan le szeretne iratkozni a következőről: <0>{feedName}</0>?"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "Kategória"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "A jelszó megváltoztatása új API-kulcsot generál"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "A jelszó megváltoztatása új API-kulcsot generál, ha van ilyen"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "A feedek kényszerített lekérése még nem érhető el."
 msgid "Forgot password?"
 msgstr "Elfelejtette a jelszavát?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "Létrehozás"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "Először generáljon API-kulcsot a profiljában."
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "Új API-kulcs létrehozása"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -574,6 +578,10 @@ msgstr "Címkék betöltése..."
 #: src/pages/WelcomePage.tsx
 msgid "Log in"
 msgstr "Jelentkezzen be"
+
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Bejelentkezés SSO-val"
 
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
@@ -875,6 +883,14 @@ msgstr "Jelszó visszaállítása"
 msgid "REST API"
 msgstr "REST API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "Visszavonás"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "API-kulcs visszavonása"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "Jobb klikk"
@@ -1072,8 +1088,8 @@ msgid "Theme"
 msgstr "Téma"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "Ez az Ön API-kulcsa. Néhány csak olvasható API-művelethez használható, és hozzáférést biztosít a Fever API-hoz és a Google Reader API-hoz. Használja az oldal alján található űrlapot új API-kulcs létrehozásához"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "Ez az Ön API-kulcsa. Néhány csak olvasható API-művelethez használható, és hozzáférést biztosít a Fever API-hoz és a Google Reader API-hoz."
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

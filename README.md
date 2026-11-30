@@ -16,6 +16,7 @@ Google Reader inspired self-hosted RSS reader, based on Quarkus and React/TypeSc
 - OPML import/export
 - REST API
 - Fever and Google Reader API for native mobile apps
+- OpenID Connect (OIDC) support
 - Can automatically mark articles as read based on user-defined rules
 - Push notifications when new articles are published
 - Highly customizable with [custom CSS](https://athou.github.io/commafeed/documentation/custom-css) and JavaScript
@@ -118,9 +119,32 @@ All [CommaFeed settings](https://athou.github.io/commafeed/documentation) are op
 When logging in, credentials are stored in an encrypted cookie. The encryption key is randomly generated at startup,
 meaning that you will have to log back in after each restart of the application. To prevent this, you can set the
 `quarkus.http.auth.session.encryption-key` property to a fixed value (min. 16 characters).
+
 All other Quarkus settings can be found [here](https://quarkus.io/guides/all-config).
 
 When started, the server will listen on http://localhost:8082.
+
+### OpenID Connect (OIDC)
+
+CommaFeed can delegate authentication to an OpenID Connect provider. To enable it,
+set the following properties:
+
+- `quarkus.oidc.tenant-enabled=true`
+- `quarkus.oidc.auth-server-url`
+- `quarkus.oidc.client-id`
+- `quarkus.oidc.credentials.secret`
+
+The redirect URI to register with the provider is `<your commafeed url>/oidc/login`.
+
+Users are created on first login and their username is taken from the first available of these claims: `upn`,
+`preferred_username`, `sub`. To use another claim instead, set `quarkus.oidc.token.principal-claim`.
+If a local user with the same name already exists, the login is rejected.
+
+The admin role of OIDC users is managed by the provider and synchronized on each login: users with the
+`commafeed-admin` role become admins, users without it lose their admin rights. To use another role name, set
+`commafeed.oidc.admin-role`. Roles are read from the `groups` claim by default, use `quarkus.oidc.roles.role-claim-path` to read
+them from another claim, and `quarkus.oidc.roles.source=accesstoken` if your provider
+only includes roles in the access token.
 
 ### Updates
 

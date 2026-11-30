@@ -31,6 +31,7 @@ export default defineConfig(() => ({
             "/custom_js.js": "http://localhost:8083",
             "/j_security_check": "http://localhost:8083",
             "/logout": "http://localhost:8083",
+            "/oidc": "http://localhost:8083",
         },
     },
     resolve: {

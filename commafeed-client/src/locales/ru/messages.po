@@ -124,6 +124,10 @@ msgstr "Вы уверены, что хотите пометить все зап�
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "Вы уверены, что хотите пометить записи старше {threshold} дней <0>{sourceLabel}</0> как прочитанные?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "Вы уверены, что хотите отозвать свой ключ API? Приложения, использующие его, больше не смогут получить доступ к вашей учётной записи."
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "Вы уверены, что хотите отказаться от подписки на <0>{feedName}</0>?"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "Категория"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "При изменении пароля будет сгенерирован новый ключ API."
+msgid "Changing password will generate a new API key if you have one"
+msgstr "При изменении пароля будет сгенерирован новый ключ API, если он у вас есть"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "Принудительное получение фидов пока не
 msgid "Forgot password?"
 msgstr "Забыли пароль?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "Сгенерировать"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "Сначала сгенерируйте ключ API в своем профиле."
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "Создать новый ключ API"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -574,6 +578,10 @@ msgstr "Загрузка тегов..."
 #: src/pages/WelcomePage.tsx
 msgid "Log in"
 msgstr "Войти"
+
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Войти через SSO"
 
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
@@ -875,6 +883,14 @@ msgstr "Сброс пароля"
 msgid "REST API"
 msgstr "REST API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "Отозвать"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "Отозвать ключ API"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "Правый клик"
@@ -1072,8 +1088,8 @@ msgid "Theme"
 msgstr "Тема"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "Это ваш ключ API. Он может использоваться для некоторых операций API только для чтения и предоставляет доступ к API Fever и API Google Reader. Используйте форму внизу страницы, чтобы сгенерировать новый ключ API"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "Это ваш ключ API. Он может использоваться для некоторых операций API только для чтения и предоставляет доступ к API Fever и API Google Reader."
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

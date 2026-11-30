@@ -20,7 +20,7 @@ import java.time.Instant;
 @Setter
 public class User extends AbstractModel {
 
-    @Column(length = 32, nullable = false, unique = true)
+    @Column(length = 36, nullable = false, unique = true)
     private String name;
 
     @Column(length = 255, unique = true)
@@ -55,4 +55,12 @@ public class User extends AbstractModel {
     @Column private Instant recoverPasswordTokenDate;
 
     @Column private Instant lastForceRefresh;
+
+    /** issuer of the OIDC provider this user is linked to, null if the user is not an OIDC user */
+    @Column(length = 255)
+    private String oidcIssuer;
+
+    /** subject of this user at the OIDC provider, null if the user is not an OIDC user */
+    @Column(length = 255)
+    private String oidcSubject;
 }

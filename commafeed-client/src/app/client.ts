@@ -117,6 +117,8 @@ export const client = {
             await axiosInstance.post("user/pushNotificationTest", settings),
         getProfile: async () => await axiosInstance.get<UserModel>("user/profile"),
         saveProfile: async (req: ProfileModificationRequest) => await axiosInstance.post("user/profile", req),
+        generateApiKey: async () => await axiosInstance.post("user/profile/apiKey/generate"),
+        revokeApiKey: async () => await axiosInstance.post("user/profile/apiKey/revoke"),
         deleteProfile: async () => await axiosInstance.post("user/profile/deleteAccount"),
     },
     server: {

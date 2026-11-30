@@ -24,6 +24,7 @@ import jakarta.ws.rs.core.Response.Status;
 
 import lombok.RequiredArgsConstructor;
 
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -62,6 +63,10 @@ public class ServerREST {
         infos.setInitialSetupRequired(databaseStartupService.isInitialSetupRequired());
         infos.setMinimumPasswordLength(config.users().minimumPasswordLength());
         infos.setPushNotificationsEnabled(config.pushNotifications().enabled());
+        infos.setOidcEnabled(
+                ConfigProvider.getConfig()
+                        .getOptionalValue("quarkus.oidc.tenant-enabled", Boolean.class)
+                        .orElse(false));
         return infos;
     }
 

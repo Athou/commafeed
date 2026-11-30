@@ -211,7 +211,6 @@ export interface ProfileModificationRequest {
     currentPassword: string
     email: string
     newPassword?: string
-    newApiKey?: boolean
 }
 
 export interface RegistrationRequest {
@@ -241,6 +240,7 @@ export interface ServerInfo {
     initialSetupRequired: boolean
     minimumPasswordLength: number
     pushNotificationsEnabled: boolean
+    oidcEnabled: boolean
 }
 
 export interface SharingSettings {
@@ -322,6 +322,7 @@ export interface UserModel {
     lastLogin?: number
     admin: boolean
     lastForceRefresh?: number
+    oidc: boolean
 }
 
 export interface AdminSaveUserRequest {

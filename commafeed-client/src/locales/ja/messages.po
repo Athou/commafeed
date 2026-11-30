@@ -124,6 +124,10 @@ msgstr "<0>{sourceLabel}</0> のすべてのエントリーを既読にします
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "<0>{sourceLabel}</0> の {threshold} 日より前のエントリーを既読としてマークしてもよろしいですか？"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "APIキーを取り消してもよろしいですか？このキーを使用しているアプリケーションはアカウントにアクセスできなくなります。"
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "<0>{feedName}</0> の登録を解除してもよろしいですか？"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "カテゴリー"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "パスワードを変更すると、新しいAPIキーが生成されます"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "APIキーをお持ちの場合、パスワードを変更すると新しいAPIキーが生成されます"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "フィードの強制フェッチはまだ利用できません。"
 msgid "Forgot password?"
 msgstr "パスワードをお忘れですか？"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "生成"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "最初にプロファイルでAPIキーを生成します。"
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "新しいAPIキーを生成する"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -574,6 +578,10 @@ msgstr "タグを読み込んでいます..."
 #: src/pages/WelcomePage.tsx
 msgid "Log in"
 msgstr "ログイン"
+
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "SSOでログイン"
 
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
@@ -875,6 +883,14 @@ msgstr "パスワードをリセット"
 msgid "REST API"
 msgstr "REST API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "取り消し"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "APIキーを取り消す"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "右クリック"
@@ -1072,8 +1088,8 @@ msgid "Theme"
 msgstr "テーマ"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "これはあなたのAPIキーです。一部の読み取り専用API操作に使用でき、Fever APIおよびGoogle Reader APIへのアクセスを許可します。新しいAPIキーを生成するには、ページ下部のフォームを使用してください"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "これはあなたのAPIキーです。一部の読み取り専用API操作に使用でき、Fever APIおよびGoogle Reader APIへのアクセスを許可します。"
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

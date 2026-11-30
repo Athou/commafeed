@@ -3,7 +3,6 @@ package com.commafeed.integration.rest;
 import com.commafeed.TestConstants;
 import com.commafeed.frontend.model.Entry;
 import com.commafeed.frontend.model.UserModel;
-import com.commafeed.frontend.model.request.ProfileModificationRequest;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.ItemRefs;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.StreamContents;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.SubscriptionList;
@@ -45,13 +44,9 @@ class GoogleReaderIT extends BaseIT {
                 RestAssured.preemptive().basic(TestConstants.ADMIN_USERNAME, TestConstants.ADMIN_PASSWORD);
 
         // create api key
-        ProfileModificationRequest req = new ProfileModificationRequest();
-        req.setCurrentPassword(TestConstants.ADMIN_PASSWORD);
-        req.setNewApiKey(true);
         RestAssured.given()
-                .body(req)
                 .contentType(ContentType.JSON)
-                .post("rest/user/profile")
+                .post("rest/user/profile/apiKey/generate")
                 .then()
                 .statusCode(HttpStatus.SC_OK);
 

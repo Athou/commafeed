@@ -10,6 +10,7 @@ import com.commafeed.frontend.model.request.AdminSaveUserRequest;
 import com.commafeed.frontend.model.request.MarkRequest;
 import com.commafeed.frontend.model.request.ProfileModificationRequest;
 import com.commafeed.frontend.model.request.SubscribeRequest;
+import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
@@ -115,17 +116,13 @@ class SecurityIT extends BaseIT {
 
     @Test
     void apiKey() {
-        // create api key
-        ProfileModificationRequest req = new ProfileModificationRequest();
-        req.setCurrentPassword(TestConstants.ADMIN_PASSWORD);
-        req.setNewApiKey(true);
+        // create api key, no password required
         RestAssured.given()
                 .auth()
                 .preemptive()
                 .basic(TestConstants.ADMIN_USERNAME, TestConstants.ADMIN_PASSWORD)
-                .body(req)
                 .contentType(ContentType.JSON)
-                .post("rest/user/profile")
+                .post("rest/user/profile/apiKey/generate")
                 .then()
                 .statusCode(HttpStatus.SC_OK);
 
@@ -164,7 +161,7 @@ class SecurityIT extends BaseIT {
                 RestAssured.given()
                         .queryParam("id", subscriptionId)
                         .queryParam("readType", "unread")
-                        .queryParam("apiKey", apiKey)
+                        .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
                         .get("rest/feed/entries")
                         .then()
                         .statusCode(HttpStatus.SC_OK)
@@ -179,7 +176,7 @@ class SecurityIT extends BaseIT {
         RestAssured.given()
                 .body(markRequest)
                 .contentType(ContentType.JSON)
-                .queryParam("apiKey", apiKey)
+                .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
                 .post("rest/entry/mark")
                 .then()
                 .statusCode(HttpStatus.SC_UNAUTHORIZED);
@@ -233,16 +230,7 @@ class SecurityIT extends BaseIT {
         Long id = createUser(false);
         String session = session(USER_NAME, USER_PASSWORD);
 
-        ProfileModificationRequest apiKeyReq = new ProfileModificationRequest();
-        apiKeyReq.setCurrentPassword(USER_PASSWORD);
-        apiKeyReq.setNewApiKey(true);
-        RestAssured.given()
-                .header(HttpHeaders.COOKIE, session)
-                .body(apiKeyReq)
-                .contentType(ContentType.JSON)
-                .post("rest/user/profile")
-                .then()
-                .statusCode(HttpStatus.SC_OK);
+        generateApiKey(session);
         String apiKey = profile(session).getApiKey();
         Assertions.assertNotNull(apiKey);
 
@@ -255,6 +243,86 @@ class SecurityIT extends BaseIT {
         String newSession = session(USER_NAME, NEW_USER_PASSWORD);
         assertSessionStatus(newSession, HttpStatus.SC_OK);
         Assertions.assertNotEquals(apiKey, profile(newSession).getApiKey());
+    }
+
+    @Test
+    void generateAndRevokeApiKey() {
+        createUser(false);
+        String session = session(USER_NAME, USER_PASSWORD);
+        Assertions.assertNull(profile(session).getApiKey());
+        Assertions.assertFalse(profile(session).isOidc());
+
+        generateApiKey(session);
+        String apiKey = profile(session).getApiKey();
+        Assertions.assertNotNull(apiKey);
+        assertApiKeyStatus(apiKey, HttpStatus.SC_OK);
+
+        // generating again replaces the key
+        generateApiKey(session);
+        String newApiKey = profile(session).getApiKey();
+        Assertions.assertNotEquals(apiKey, newApiKey);
+        assertApiKeyStatus(apiKey, HttpStatus.SC_UNAUTHORIZED);
+        assertApiKeyStatus(newApiKey, HttpStatus.SC_OK);
+
+        RestAssured.given()
+                .header(HttpHeaders.COOKIE, session)
+                .contentType(ContentType.JSON)
+                .post("rest/user/profile/apiKey/revoke")
+                .then()
+                .statusCode(HttpStatus.SC_OK);
+        Assertions.assertNull(profile(session).getApiKey());
+        assertApiKeyStatus(newApiKey, HttpStatus.SC_UNAUTHORIZED);
+    }
+
+    @Test
+    void apiKeyCannotManageApiKeys() {
+        createUser(false);
+        String session = session(USER_NAME, USER_PASSWORD);
+        generateApiKey(session);
+        String apiKey = profile(session).getApiKey();
+
+        for (String path : List.of("rest/user/profile/apiKey/generate", "rest/user/profile/apiKey/revoke")) {
+            RestAssured.given()
+                    .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
+                    .contentType(ContentType.JSON)
+                    .post(path)
+                    .then()
+                    .statusCode(HttpStatus.SC_UNAUTHORIZED);
+        }
+        Assertions.assertEquals(apiKey, profile(session).getApiKey());
+    }
+
+    @Test
+    void selfPasswordChangeDoesNotCreateRevokedApiKey() {
+        createUser(false);
+        String session = session(USER_NAME, USER_PASSWORD);
+
+        ProfileModificationRequest req = new ProfileModificationRequest();
+        req.setCurrentPassword(USER_PASSWORD);
+        req.setNewPassword(NEW_USER_PASSWORD);
+        RestAssured.given()
+                .header(HttpHeaders.COOKIE, session)
+                .body(req)
+                .contentType(ContentType.JSON)
+                .post("rest/user/profile")
+                .then()
+                .statusCode(HttpStatus.SC_OK);
+
+        Assertions.assertNull(profile(session(USER_NAME, NEW_USER_PASSWORD)).getApiKey());
+    }
+
+    @Test
+    void demoCannotManageApiKeys() {
+        for (String path : List.of("rest/user/profile/apiKey/generate", "rest/user/profile/apiKey/revoke")) {
+            RestAssured.given()
+                    .auth()
+                    .preemptive()
+                    .basic("demo", "demo")
+                    .contentType(ContentType.JSON)
+                    .post(path)
+                    .then()
+                    .statusCode(HttpStatus.SC_FORBIDDEN);
+        }
     }
 
     @Test
@@ -401,6 +469,23 @@ class SecurityIT extends BaseIT {
                 .statusCode(HttpStatus.SC_OK)
                 .extract()
                 .as(UserModel.class);
+    }
+
+    private void generateApiKey(String session) {
+        RestAssured.given()
+                .header(HttpHeaders.COOKIE, session)
+                .contentType(ContentType.JSON)
+                .post("rest/user/profile/apiKey/generate")
+                .then()
+                .statusCode(HttpStatus.SC_OK);
+    }
+
+    private void assertApiKeyStatus(String apiKey, int status) {
+        RestAssured.given()
+                .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
+                .get("rest/user/profile")
+                .then()
+                .statusCode(status);
     }
 
     private void assertSessionStatus(String session, int status) {

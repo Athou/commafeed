@@ -124,6 +124,10 @@ msgstr "Er du sikker på, at du vil markere alle poster i <0>{sourceLabel}</0> s
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "Er du sikker på, at du vil markere poster, der er ældre end {threshold} dage af <0>{sourceLabel}</0> som læst?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "Er du sikker på, at du vil tilbagekalde din API-nøgle? Programmer, der bruger den, vil ikke længere have adgang til din konto."
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "Er du sikker på, at du vil afmelde <0>{feedName}</0>?"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "Kategori"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "Ændring af adgangskode vil generere en ny API-nøgle"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "Ændring af adgangskode vil generere en ny API-nøgle, hvis du har en"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "Tvunget hentning af feeds er endnu ikke tilgængelig."
 msgid "Forgot password?"
 msgstr "Glemt adgangskode?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "Generer"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "Generer først en API-nøgle i din profil."
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "Generer ny API-nøgle"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -574,6 +578,10 @@ msgstr "Indlæser tags..."
 #: src/pages/WelcomePage.tsx
 msgid "Log in"
 msgstr "Log ind"
+
+#: src/pages/auth/LoginPage.tsx
+msgid "Log in with SSO"
+msgstr "Log ind med SSO"
 
 #: src/components/header/ProfileMenu.tsx
 msgid "Logout"
@@ -875,6 +883,14 @@ msgstr "Nulstil adgangskode"
 msgid "REST API"
 msgstr "REST API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "Tilbagekald"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "Tilbagekald API-nøgle"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "Højreklik"
@@ -1072,8 +1088,8 @@ msgid "Theme"
 msgstr "Tema"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "Dette er din API-nøgle. Den kan bruges til nogle skrivebeskyttede API-operationer og giver adgang til Fever API og Google Reader API. Brug formularen nederst på siden for at generere en ny API-nøgle"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "Dette er din API-nøgle. Den kan bruges til nogle skrivebeskyttede API-operationer og giver adgang til Fever API og Google Reader API."
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

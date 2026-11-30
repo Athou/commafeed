@@ -1,23 +1,11 @@
 import { useLingui } from "@lingui/react"
 import { Trans } from "@lingui/react/macro"
-import {
-    Anchor,
-    Box,
-    Button,
-    Checkbox,
-    Divider,
-    Group,
-    Input,
-    PasswordInput,
-    Stack,
-    Text,
-    TextInput,
-} from "@mantine/core"
+import { Anchor, Box, Button, Divider, Group, Input, PasswordInput, Stack, Text, TextInput } from "@mantine/core"
 import { useForm } from "@mantine/form"
 import { openConfirmModal } from "@mantine/modals"
 import { useEffect } from "react"
 import { useAsyncCallback } from "react-async-hook"
-import { TbDeviceFloppy, TbTrash } from "react-icons/tb"
+import { TbDeviceFloppy, TbKey, TbKeyOff, TbTrash } from "react-icons/tb"
 import { client, errorToStrings } from "@/app/client"
 import { redirectToLogin, redirectToSelectedSource } from "@/app/redirect/thunks"
 import { useAppDispatch, useAppSelector } from "@/app/store"
@@ -52,6 +40,16 @@ export function ProfileSettings() {
             dispatch(redirectToSelectedSource())
         },
     })
+    const generateApiKey = useAsyncCallback(client.user.generateApiKey, {
+        onSuccess: () => {
+            dispatch(reloadProfile())
+        },
+    })
+    const revokeApiKey = useAsyncCallback(client.user.revokeApiKey, {
+        onSuccess: () => {
+            dispatch(reloadProfile())
+        },
+    })
     const deleteProfile = useAsyncCallback(client.user.deleteProfile, {
         onSuccess: () => {
             dispatch(redirectToLogin())
@@ -73,12 +71,29 @@ export function ProfileSettings() {
             },
         })
 
+    const openRevokeApiKeyModal = () =>
+        openConfirmModal({
+            title: <Trans>Revoke API key</Trans>,
+            children: (
+                <Text size="sm">
+                    <Trans>
+                        Are you sure you want to revoke your API key? Applications using it will no longer be able to
+                        access your account.
+                    </Trans>
+                </Text>
+            ),
+            labels: { confirm: <Trans>Confirm</Trans>, cancel: <Trans>Cancel</Trans> },
+            confirmProps: { color: "red" },
+            onConfirm: () => {
+                revokeApiKey.execute()
+            },
+        })
+
     useEffect(() => {
         if (!profile) return
         setValues({
             currentPassword: "",
             email: profile.email ?? "",
-            newApiKey: false,
         })
     }, [setValues, profile])
 
@@ -87,6 +102,18 @@ export function ProfileSettings() {
             {saveProfile.error && (
                 <Box mb="md">
                     <Alert messages={errorToStrings(saveProfile.error)} />
+                </Box>
+            )}
+
+            {generateApiKey.error && (
+                <Box mb="md">
+                    <Alert messages={errorToStrings(generateApiKey.error)} />
+                </Box>
+            )}
+
+            {revokeApiKey.error && (
+                <Box mb="md">
+                    <Alert messages={errorToStrings(revokeApiKey.error)} />
                 </Box>
             )}
 
@@ -99,18 +126,38 @@ export function ProfileSettings() {
             <form onSubmit={form.onSubmit(saveProfile.execute)}>
                 <Stack>
                     <TextInput label={<Trans>User name</Trans>} readOnly value={profile?.name} />
-                    <TextInput
-                        label={<Trans>API key</Trans>}
-                        description={
-                            <Trans>
-                                This is your API key. It can be used for some read-only API operations and grants access
-                                to the Fever API and the Google Reader API. Use the form at the bottom of the page to
-                                generate a new API key
-                            </Trans>
-                        }
-                        readOnly
-                        value={profile?.apiKey}
-                    />
+                    <Group align="flex-end">
+                        <TextInput
+                            flex={1}
+                            label={<Trans>API key</Trans>}
+                            description={
+                                <Trans>
+                                    This is your API key. It can be used for some read-only API operations and grants
+                                    access to the Fever API and the Google Reader API.
+                                </Trans>
+                            }
+                            readOnly
+                            value={profile?.apiKey ?? ""}
+                        />
+                        {profile?.apiKey ? (
+                            <Button
+                                color="red"
+                                leftSection={<TbKeyOff size={16} />}
+                                onClick={() => openRevokeApiKeyModal()}
+                                loading={revokeApiKey.loading}
+                            >
+                                <Trans>Revoke</Trans>
+                            </Button>
+                        ) : (
+                            <Button
+                                leftSection={<TbKey size={16} />}
+                                onClick={async () => await generateApiKey.execute()}
+                                loading={generateApiKey.loading}
+                            >
+                                <Trans>Generate</Trans>
+                            </Button>
+                        )}
+                    </Group>
 
                     <Input.Wrapper
                         label={<Trans>OPML export</Trans>}
@@ -160,42 +207,52 @@ export function ProfileSettings() {
                         </Box>
                     </Input.Wrapper>
 
-                    <Divider />
+                    {!profile?.oidc && (
+                        <>
+                            <Divider />
 
-                    <PasswordInput
-                        label={<Trans>Current password</Trans>}
-                        description={<Trans>Enter your current password to change profile settings</Trans>}
-                        required
-                        {...form.getInputProps("currentPassword")}
-                    />
-                    <TextInput
-                        type="email"
-                        label={<Trans>E-mail</Trans>}
-                        {...form.getInputProps("email")}
-                        required={serverInfos?.emailAddressRequired}
-                    />
-                    <PasswordInput
-                        label={<Trans>New password</Trans>}
-                        description={<Trans>Changing password will generate a new API key</Trans>}
-                        {...form.getInputProps("newPassword")}
-                    />
-                    <PasswordInput
-                        label={<Trans>Confirm password</Trans>}
-                        {...form.getInputProps("newPasswordConfirmation")}
-                    />
-                    <Checkbox
-                        label={<Trans>Generate new API key</Trans>}
-                        {...form.getInputProps("newApiKey", { type: "checkbox" })}
-                    />
+                            <PasswordInput
+                                label={<Trans>Current password</Trans>}
+                                description={<Trans>Enter your current password to change profile settings</Trans>}
+                                required
+                                {...form.getInputProps("currentPassword")}
+                            />
+                            <TextInput
+                                type="email"
+                                label={<Trans>E-mail</Trans>}
+                                {...form.getInputProps("email")}
+                                required={serverInfos?.emailAddressRequired}
+                            />
+                            <PasswordInput
+                                label={<Trans>New password</Trans>}
+                                description={
+                                    <Trans>Changing password will generate a new API key if you have one</Trans>
+                                }
+                                {...form.getInputProps("newPassword")}
+                            />
+                            <PasswordInput
+                                label={<Trans>Confirm password</Trans>}
+                                {...form.getInputProps("newPasswordConfirmation")}
+                            />
+                        </>
+                    )}
 
                     <Group>
                         <Button variant="default" onClick={async () => await dispatch(redirectToSelectedSource())}>
                             <Trans>Cancel</Trans>
                         </Button>
-                        <Button type="submit" leftSection={<TbDeviceFloppy size={16} />} loading={saveProfile.loading}>
-                            <Trans>Save</Trans>
-                        </Button>
-                        <Divider orientation="vertical" />
+                        {!profile?.oidc && (
+                            <>
+                                <Button
+                                    type="submit"
+                                    leftSection={<TbDeviceFloppy size={16} />}
+                                    loading={saveProfile.loading}
+                                >
+                                    <Trans>Save</Trans>
+                                </Button>
+                                <Divider orientation="vertical" />
+                            </>
+                        )}
                         <Button
                             color="red"
                             leftSection={<TbTrash size={16} />}

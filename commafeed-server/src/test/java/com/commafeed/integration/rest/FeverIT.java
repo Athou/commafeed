@@ -4,7 +4,6 @@ import com.commafeed.TestConstants;
 import com.commafeed.backend.Digests;
 import com.commafeed.frontend.model.Entry;
 import com.commafeed.frontend.model.UserModel;
-import com.commafeed.frontend.model.request.ProfileModificationRequest;
 import com.commafeed.frontend.model.request.StarRequest;
 import com.commafeed.frontend.resource.fever.FeverResponse;
 import com.commafeed.frontend.resource.fever.FeverResponse.FeverItem;
@@ -35,13 +34,9 @@ class FeverIT extends BaseIT {
                 RestAssured.preemptive().basic(TestConstants.ADMIN_USERNAME, TestConstants.ADMIN_PASSWORD);
 
         // create api key
-        ProfileModificationRequest req = new ProfileModificationRequest();
-        req.setCurrentPassword(TestConstants.ADMIN_PASSWORD);
-        req.setNewApiKey(true);
         RestAssured.given()
-                .body(req)
                 .contentType(ContentType.JSON)
-                .post("rest/user/profile")
+                .post("rest/user/profile/apiKey/generate")
                 .then()
                 .statusCode(HttpStatus.SC_OK);
 

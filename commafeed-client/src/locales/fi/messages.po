@@ -124,6 +124,10 @@ msgstr "Haluatko varmasti merkitä kaikki kohteen <0>{sourceLabel}</0> merkinnä
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "Haluatko varmasti merkitä <0>{sourceLabel}</0>:n {threshold} päivää vanhemmat merkinnät luetuiksi?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "Haluatko varmasti peruuttaa API-avaimesi? Sitä käyttävät sovellukset eivät enää pääse käsiksi tiliisi."
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "Haluatko varmasti peruuttaa kohteen <0>{feedName}</0> tilauksen?"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "Luokka"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "Salasanan vaihtaminen luo uuden API-avaimen"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "Salasanan vaihtaminen luo uuden API-avaimen, jos sinulla on sellainen"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "Syötteiden pakotettu nouto ei ole vielä käytettävissä."
 msgid "Forgot password?"
 msgstr "Unohditko salasanan?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "Luo"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "Luo ensin API-avain profiiliisi."
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "Luo uusi API-avain"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -879,6 +883,14 @@ msgstr "Nollaa salasana"
 msgid "REST API"
 msgstr "REST-API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "Peruuta"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "Peruuta API-avain"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "Oikea napsautus"
@@ -1076,8 +1088,8 @@ msgid "Theme"
 msgstr "Teema"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "Tämä on API-avaimesi. Sitä voidaan käyttää joihinkin vain luku -API-toimintoihin, ja se myöntää pääsyn Fever-API:hin ja Google Reader -API:hin. Käytä sivun alareunassa olevaa lomaketta luodaksesi uuden API-avaimen"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "Tämä on API-avaimesi. Sitä voidaan käyttää joihinkin vain luku -API-toimintoihin, ja se myöntää pääsyn Fever-API:hin ja Google Reader -API:hin."
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

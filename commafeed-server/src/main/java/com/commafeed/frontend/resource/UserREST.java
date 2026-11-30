@@ -271,6 +271,7 @@ public class UserREST {
         userModel.setEnabled(!user.isDisabled());
         userModel.setApiKey(user.getApiKey());
         userModel.setLastForceRefresh(user.getLastForceRefresh());
+        userModel.setOidc(user.getOidcSubject() != null);
         for (UserRole role : userRoleDAO.findAll(user)) {
             if (role.getRole() == Role.ADMIN) {
                 userModel.setAdmin(true);
@@ -285,10 +286,8 @@ public class UserREST {
     @Operation(summary = "Save user's profile")
     public Response saveUserProfile(@Valid @Parameter(required = true) ProfileModificationRequest request) {
         User user = authenticationContext.getCurrentUser();
-        if (CommaFeedConstants.USERNAME_DEMO.equals(user.getName())) {
-            return Response.status(Status.FORBIDDEN)
-                    .entity("the profile of the demo account cannot be modified")
-                    .build();
+        if (isDemo(user)) {
+            return demoProfileForbidden();
         }
 
         Optional<User> login = userService.login(user.getName(), request.getCurrentPassword());
@@ -307,15 +306,51 @@ public class UserREST {
 
         if (StringUtils.isNotBlank(request.getNewPassword())) {
             userService.changePassword(user, request.getNewPassword());
-            user.setApiKey(userService.generateApiKey(user));
-        }
-
-        if (request.isNewApiKey()) {
-            user.setApiKey(userService.generateApiKey(user));
+            if (StringUtils.isNotBlank(user.getApiKey())) {
+                user.setApiKey(userService.generateApiKey(user));
+            }
         }
 
         userDAO.merge(user);
         return Response.ok().build();
+    }
+
+    @Path("/profile/apiKey/generate")
+    @POST
+    @Transactional
+    @Operation(summary = "Generate a new API key, replacing the current one if any")
+    public Response generateApiKey() {
+        User user = authenticationContext.getCurrentUser();
+        if (isDemo(user)) {
+            return demoProfileForbidden();
+        }
+
+        user.setApiKey(userService.generateApiKey(user));
+        userDAO.merge(user);
+        return Response.ok().build();
+    }
+
+    @Path("/profile/apiKey/revoke")
+    @POST
+    @Transactional
+    @Operation(summary = "Revoke the current API key")
+    public Response revokeApiKey() {
+        User user = authenticationContext.getCurrentUser();
+        if (isDemo(user)) {
+            return demoProfileForbidden();
+        }
+
+        user.setApiKey(null);
+        userDAO.merge(user);
+        return Response.ok().build();
+    }
+
+    private static boolean isDemo(User user) {
+        return CommaFeedConstants.USERNAME_DEMO.equals(user.getName());
+    }
+
+    private static Response demoProfileForbidden() {
+        return Response.status(Status.FORBIDDEN).entity("the profile of the demo account cannot be modified").build();
     }
 
     @Path("/register")

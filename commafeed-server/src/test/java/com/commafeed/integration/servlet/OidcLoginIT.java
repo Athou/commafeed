@@ -3,6 +3,7 @@ package com.commafeed.integration.servlet;
 import com.commafeed.TestConstants;
 import com.commafeed.frontend.model.ServerInfo;
 import com.commafeed.frontend.model.UserModel;
+import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
 import io.quarkus.test.common.WithTestResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -10,6 +11,7 @@ import io.quarkus.test.junit.TestProfile;
 import io.quarkus.test.oidc.server.OidcWiremockTestResource;
 import io.restassured.RestAssured;
 import io.restassured.filter.cookie.CookieFilter;
+import io.restassured.http.ContentType;
 
 import jakarta.ws.rs.core.HttpHeaders;
 
@@ -56,6 +58,33 @@ class OidcLoginIT extends BaseOidcIT {
         Assertions.assertTrue(user.isEnabled());
         Assertions.assertFalse(user.isAdmin());
         Assertions.assertNull(user.getEmail());
+    }
+
+    @Test
+    void oidcUserCanGenerateApiKey() throws Exception {
+        initialSetup(TestConstants.ADMIN_USERNAME, TestConstants.ADMIN_PASSWORD);
+
+        CookieFilter cookies = oidcLogin();
+        Assertions.assertTrue(profile(cookies).isOidc());
+
+        RestAssured.given()
+                .filter(cookies)
+                .contentType(ContentType.JSON)
+                .post("rest/user/profile/apiKey/generate")
+                .then()
+                .statusCode(HttpStatus.SC_OK);
+        String apiKey = profile(cookies).getApiKey();
+        Assertions.assertNotNull(apiKey);
+
+        UserModel user =
+                RestAssured.given()
+                        .queryParam(ApiKeyAuthenticationMechanism.API_KEY_PARAM, apiKey)
+                        .get("rest/user/profile")
+                        .then()
+                        .statusCode(HttpStatus.SC_OK)
+                        .extract()
+                        .as(UserModel.class);
+        Assertions.assertEquals(OIDC_USER_NAME, user.getName());
     }
 
     @Test

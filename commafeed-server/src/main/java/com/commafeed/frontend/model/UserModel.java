@@ -45,4 +45,7 @@ public class UserModel implements Serializable {
 
     @Schema(description = "user last force refresh", type = SchemaType.INTEGER)
     private Instant lastForceRefresh;
+
+    @Schema(description = "user authenticates with OpenID Connect", required = true)
+    private boolean oidc;
 }

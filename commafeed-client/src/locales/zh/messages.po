@@ -124,6 +124,10 @@ msgstr "您确定要将 <0>{sourceLabel}</0> 的所有条目标记为已读吗�
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "您确定要将早于 <0>{sourceLabel}</0> {threshold} 天的条目标记为已读吗？"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "您确定要撤销您的 API 密钥吗？使用该密钥的应用程序将无法再访问您的帐户。"
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "您确定要退订 <0>{feedName}</0> 吗？"
@@ -187,8 +191,8 @@ msgid "Category"
 msgstr "类别"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "更改密码将生成新的 API 密钥"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "如果您有 API 密钥，更改密码将生成新的 API 密钥"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -425,15 +429,15 @@ msgstr "强制获取订阅源功能不可用。"
 msgid "Forgot password?"
 msgstr "忘记密码？"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "生成"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "首先在您的配置文件中生成一个 API 密钥。"
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "生成新的 API 密钥"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -879,6 +883,14 @@ msgstr "重置密码"
 msgid "REST API"
 msgstr "REST API"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "撤销"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "撤销 API 密钥"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "右键单击"
@@ -1076,8 +1088,8 @@ msgid "Theme"
 msgstr "主题"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "这是您的 API 密钥。它可用于某些只读 API 操作，并授予对 Fever API 和 Google Reader API 的访问权限。使用页面底部的表单生成新的 API 密钥"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "这是您的 API 密钥。它可用于某些只读 API 操作，并授予对 Fever API 和 Google Reader API 的访问权限。"
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

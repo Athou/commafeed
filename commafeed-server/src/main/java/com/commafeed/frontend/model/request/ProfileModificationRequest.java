@@ -27,7 +27,4 @@ public class ProfileModificationRequest implements Serializable {
     @Schema(description = "changes password of the user, if specified")
     @ValidPassword
     private String newPassword;
-
-    @Schema(description = "generate a new api key")
-    private boolean newApiKey;
 }

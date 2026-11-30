@@ -125,6 +125,10 @@ msgstr "Tes certeza de querer marcar todos os artigos de <0>{sourceLabel}</0> co
 msgid "Are you sure you want to mark entries older than {threshold} days of <0>{sourceLabel}</0> as read?"
 msgstr "Tes certeza de querer marcar todos os artigos de <0>{sourceLabel}</0> anteriores a {threshold} días como lidos?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Are you sure you want to revoke your API key? Applications using it will no longer be able to access your account."
+msgstr "Seguro que queres revogar a túa clave da API? As aplicacións que a usan xa non poderán acceder á túa conta."
+
 #: src/pages/app/FeedDetailsPage.tsx
 msgid "Are you sure you want to unsubscribe from <0>{feedName}</0>?"
 msgstr "Tes certeza de querer cancelar a subscrición a <0>{feedName}</0>?"
@@ -188,8 +192,8 @@ msgid "Category"
 msgstr "Categoría"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "Changing password will generate a new API key"
-msgstr "O cambio de contrasinal creará unha nova clave de API"
+msgid "Changing password will generate a new API key if you have one"
+msgstr "O cambio de contrasinal creará unha nova clave de API se tes unha"
 
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
@@ -426,15 +430,15 @@ msgstr "Non está dispoñible forzar a comprobación das canles."
 msgid "Forgot password?"
 msgstr "Esqueciches o contrasinal?"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Generate"
+msgstr "Crear"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
 #: src/pages/app/TagDetailsPage.tsx
 msgid "Generate an API key in your profile first."
 msgstr "Crea primeiro unha clave API no teu perfil."
-
-#: src/components/settings/ProfileSettings.tsx
-msgid "Generate new API key"
-msgstr "Crear nova clave de API"
 
 #: src/pages/app/CategoryDetailsPage.tsx
 #: src/pages/app/FeedDetailsPage.tsx
@@ -880,6 +884,14 @@ msgstr "Restablecer contrasinal"
 msgid "REST API"
 msgstr "API REST"
 
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke"
+msgstr "Revogar"
+
+#: src/components/settings/ProfileSettings.tsx
+msgid "Revoke API key"
+msgstr "Revogar clave da API"
+
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Right click"
 msgstr "Botón dereito"
@@ -1077,8 +1089,8 @@ msgid "Theme"
 msgstr "Decorado"
 
 #: src/components/settings/ProfileSettings.tsx
-msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API. Use the form at the bottom of the page to generate a new API key"
-msgstr "Esta é a túa clave da API. Pode usarse para algunhas operacións da API de só-lectura e concede acceso á API Fever e á API de Google Reader. Usa o formulario da parte inferior da páxina para crear unha nova clave da API"
+msgid "This is your API key. It can be used for some read-only API operations and grants access to the Fever API and the Google Reader API."
+msgstr "Esta é a túa clave da API. Pode usarse para algunhas operacións da API de só-lectura e concede acceso á API Fever e á API de Google Reader."
 
 #: src/components/settings/DisplaySettings.tsx
 msgid "This setting can cause scrolling issues on some browsers (e.g. Safari)"

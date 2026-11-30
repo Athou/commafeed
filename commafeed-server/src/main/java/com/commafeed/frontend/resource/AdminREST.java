@@ -131,6 +131,7 @@ public class AdminREST {
         userModel.setName(u.getName());
         userModel.setEmail(u.getEmail());
         userModel.setEnabled(!u.isDisabled());
+        userModel.setOidc(u.getOidcSubject() != null);
         userModel.setAdmin(userRoleDAO.findAll(u).stream().anyMatch(r -> r.getRole() == Role.ADMIN));
         return userModel;
     }
@@ -154,6 +155,7 @@ public class AdminREST {
                                 um.setEnabled(!u.isDisabled());
                                 um.setCreated(u.getCreated());
                                 um.setLastLogin(u.getLastLogin());
+                                um.setOidc(u.getOidcSubject() != null);
                                 return um;
                             });
 

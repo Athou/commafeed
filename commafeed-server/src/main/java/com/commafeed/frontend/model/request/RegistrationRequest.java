@@ -17,9 +17,9 @@ import java.io.Serializable;
 @Schema
 public class RegistrationRequest implements Serializable {
 
-    @Schema(description = "username, between 3 and 32 characters", required = true)
+    @Schema(description = "username, between 3 and 36 characters", required = true)
     @NotEmpty
-    @Size(min = 3, max = 32)
+    @Size(min = 3, max = 36)
     private String name;
 
     @Schema(description = "password", required = true)

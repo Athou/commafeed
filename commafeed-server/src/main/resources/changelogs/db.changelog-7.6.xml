@@ -61,4 +61,9 @@
         </createIndex>
     </changeSet>
 
+    <changeSet id="increase-users-name-length" author="athou">
+        <modifyDataType tableName="USERS" columnName="name" newDataType="VARCHAR(36)"/>
+        <addNotNullConstraint tableName="USERS" columnName="name" columnDataType="VARCHAR(36)"/>
+    </changeSet>
+
 </databaseChangeLog>

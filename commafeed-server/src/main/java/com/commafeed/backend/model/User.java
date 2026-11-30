@@ -20,7 +20,7 @@ import java.time.Instant;
 @Setter
 public class User extends AbstractModel {
 
-    @Column(length = 32, nullable = false, unique = true)
+    @Column(length = 36, nullable = false, unique = true)
     private String name;
 
     @Column(length = 255, unique = true)

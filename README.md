@@ -51,6 +51,9 @@ PikaPods shares 20% of the revenue back to CommaFeed.
 
 [![PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=commafeed)
 
+Other cloud providers also offer CommaFeed hosting, and you are of course welcome to use them. They are not listed here
+because they do not share revenue with the project.
+
 ### Download a precompiled package
 
 Go to the [release page](https://github.com/Athou/commafeed/releases) and download the latest version for your operating

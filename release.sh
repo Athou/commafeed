@@ -13,13 +13,23 @@ if [[ "$BRANCH" != "master" ]]; then
   exit
 fi
 
+# extract the version from the topmost entry of CHANGELOG.md
+VERSION="$(sed -n 's/^## \[\(.*\)\]$/\1/p' CHANGELOG.md | head -n 1)"
+if [[ -z "$VERSION" ]]; then
+  echo "No version found in CHANGELOG.md (expected '## [x.y.z]')."
+  exit 1
+fi
+
 # make sure CHANGELOG.md has been updated
-read -r -p "Has CHANGELOG.md been updated? (Y/n) " CONFIRM
+if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+  echo "Version $VERSION has already been released, CHANGELOG.md needs to be updated."
+  exit 1
+fi
+
+read -r -p "Release version $VERSION? (Y/n) " CONFIRM
 case "$CONFIRM" in
 n | N) exit ;;
 esac
-
-read -r -p "New version (x.y.z): " VERSION
 
 mvn versions:set -DgenerateBackupPoms=false -DnewVersion="$VERSION"
 git add .

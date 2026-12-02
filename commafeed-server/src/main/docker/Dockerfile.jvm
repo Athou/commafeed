@@ -1,4 +1,4 @@
-FROM ibm-semeru-runtimes:open-jdk-25.0.5.0-jre@sha256:03d2cb39ee2ab81500fa10ba648fa103b336b02fd4540b9bfd3b635c7416d005
+FROM ibm-semeru-runtimes:open-jdk-25.0.5.0-jre@sha256:263ff61b05e74717ed62f4726dd7ec09dda21915e04ea6de4c324b3694d03a11
 
 EXPOSE 8082
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [7.6.1]
+
+- Omit continuation from Google Reader API responses on the last page (#2422)
+
 ## [7.6.0]
 
 - Add support for OpenID Connect (OIDC) authentication. See the README for configuration instructions (#2202)

@@ -28,7 +28,7 @@
         "@mantine/spotlight": "9.8.2",
         "@monaco-editor/react": "4.7.0",
         "@react-querybuilder/mantine": "8.29.0",
-        "@reduxjs/toolkit": "2.15.0",
+        "@reduxjs/toolkit": "2.16.0",
         "@rolldown/plugin-babel": "0.3.2",
         "axios": "1.21.1",
         "dayjs": "1.11.23",

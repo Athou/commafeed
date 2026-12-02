@@ -104,6 +104,8 @@ public class GoogleReaderModel {
         @JsonProperty("items")
         private List<StreamItem> items = new ArrayList<>();
 
+        // must be omitted on the last page, some clients treat an explicit null as a continuation token
+        @JsonInclude(Include.NON_NULL)
         @JsonProperty("continuation")
         private String continuation;
     }
@@ -191,6 +193,8 @@ public class GoogleReaderModel {
         @JsonProperty("itemRefs")
         private List<ItemRef> itemRefs = new ArrayList<>();
 
+        // must be omitted on the last page, some clients treat an explicit null as a continuation token
+        @JsonInclude(Include.NON_NULL)
         @JsonProperty("continuation")
         private String continuation;
     }

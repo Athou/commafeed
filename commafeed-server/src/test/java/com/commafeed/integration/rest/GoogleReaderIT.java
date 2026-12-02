@@ -182,6 +182,28 @@ class GoogleReaderIT extends BaseIT {
     }
 
     @Test
+    void streamContentsContinuation() {
+        subscribeAndWaitForEntries(getFeedUrl());
+        assertContinuationOnlyPresentOnFullPage(BASE + "/reader/api/0/stream/contents/reading-list?");
+    }
+
+    @Test
+    void streamItemIdsContinuation() {
+        subscribeAndWaitForEntries(getFeedUrl());
+        assertContinuationOnlyPresentOnFullPage(
+                BASE + "/reader/api/0/stream/items/ids?s=user/-/state/com.google/reading-list&");
+    }
+
+    private void assertContinuationOnlyPresentOnFullPage(String path) {
+        // the feed has two entries
+        Assertions.assertNotNull(client.get(path + "n=1").jsonPath().getString("continuation"));
+
+        // the property must be absent, not null
+        Map<String, Object> lastPage = client.get(path + "n=10").jsonPath().getMap("$");
+        Assertions.assertFalse(lastPage.containsKey("continuation"));
+    }
+
+    @Test
     void editTagMarkRead() {
         Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
         Entry entry = getFeedEntries(subscriptionId).getEntries().getFirst();

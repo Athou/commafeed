@@ -1,5 +1,9 @@
 # Changelog
 
+## [7.6.2]
+
+- Fix logout for OIDC providers without a logout endpoint (#2424)
+
 ## [7.6.1]
 
 - Omit continuation from Google Reader API responses on the last page (#2422)

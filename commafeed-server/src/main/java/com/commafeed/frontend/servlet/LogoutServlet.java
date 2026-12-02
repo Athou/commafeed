@@ -2,6 +2,9 @@ package com.commafeed.frontend.servlet;
 
 import com.commafeed.security.CookieService;
 
+import io.quarkus.oidc.OidcSession;
+import io.quarkus.oidc.runtime.OidcConfig;
+
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.GET;
@@ -22,10 +25,19 @@ public class LogoutServlet {
 
     private final UriInfo uri;
     private final CookieService cookieService;
+    private final OidcSession oidcSession;
+    private final OidcConfig oidcConfig;
 
     @GET
     @Operation(hidden = true)
     public Response get() {
+        // when quarkus.oidc.logout.path is set, quarkus handles the logout of oidc sessions before we get here
+        // when it is not (e.g. the provider has no logout endpoint), we need to clear the oidc session ourselves
+        boolean oidcEnabled = oidcConfig.namedTenants().get(OidcConfig.DEFAULT_TENANT_KEY).tenantEnabled();
+        if (oidcEnabled) {
+            oidcSession.logout().await().indefinitely();
+        }
+
         NewCookie removeCookie = cookieService.buildLogoutCookie();
         return Response.temporaryRedirect(uri.getBaseUri()).cookie(removeCookie).build();
     }

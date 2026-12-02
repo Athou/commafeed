@@ -9,6 +9,8 @@ import com.commafeed.backend.service.db.DatabaseStartupService;
 import com.commafeed.frontend.model.ServerInfo;
 import com.commafeed.security.Roles;
 
+import io.quarkus.oidc.runtime.OidcConfig;
+
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Singleton;
@@ -24,7 +26,6 @@ import jakarta.ws.rs.core.Response.Status;
 
 import lombok.RequiredArgsConstructor;
 
-import org.eclipse.microprofile.config.ConfigProvider;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -39,6 +40,7 @@ public class ServerREST {
 
     private final HttpGetter httpGetter;
     private final CommaFeedConfiguration config;
+    private final OidcConfig oidcConfig;
     private final CommaFeedVersion version;
     private final DatabaseStartupService databaseStartupService;
 
@@ -63,10 +65,7 @@ public class ServerREST {
         infos.setInitialSetupRequired(databaseStartupService.isInitialSetupRequired());
         infos.setMinimumPasswordLength(config.users().minimumPasswordLength());
         infos.setPushNotificationsEnabled(config.pushNotifications().enabled());
-        infos.setOidcEnabled(
-                ConfigProvider.getConfig()
-                        .getOptionalValue("quarkus.oidc.tenant-enabled", Boolean.class)
-                        .orElse(false));
+        infos.setOidcEnabled(oidcConfig.namedTenants().get(OidcConfig.DEFAULT_TENANT_KEY).tenantEnabled());
         return infos;
     }
 

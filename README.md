@@ -149,6 +149,9 @@ The admin role of OIDC users is managed by the provider and synchronized on each
 them from another claim, and `quarkus.oidc.roles.source=accesstoken` if your provider
 only includes roles in the access token.
 
+Logging out of CommaFeed also logs out of the provider. If your provider does not advertise an `end_session_endpoint`, set `quarkus.oidc.logout.path` to an empty value, otherwise CommaFeed will fail to start. Logging out then only ends the
+CommaFeed session, not the session at the provider.
+
 ### Updates
 
 When CommaFeed is up and running, you can subscribe to [this feed](https://github.com/Athou/commafeed/releases.atom) to be notified of new releases.

@@ -49,7 +49,7 @@ Docker images are built automatically and are available at https://hub.docker.co
 welcome credit and officially supports CommaFeed.
 PikaPods shares 20% of the revenue back to CommaFeed.
 
-[![PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=commafeed)
+[![PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=commafeed) [![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/commafeed)
 
 ### Download a precompiled package
 

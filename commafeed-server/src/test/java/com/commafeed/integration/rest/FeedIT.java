@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockserver.verify.VerificationTimes;
 import org.xml.sax.InputSource;
 
 import java.io.IOException;
@@ -307,22 +308,75 @@ class FeedIT extends BaseIT {
 
     @Nested
     class Favicon {
+        private static final long EXPIRATION_SECONDS = Duration.ofDays(30).toSeconds();
+        private static final long RETRY_INTERVAL_SECONDS = Duration.ofDays(1).toSeconds();
+
         @Test
-        void favicon() throws IOException {
+        void faviconIsFetchedOnceAndStored() throws IOException {
             Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
 
-            byte[] icon =
-                    RestAssured.given()
-                            .get("rest/feed/favicon/{id}", subscriptionId)
-                            .then()
-                            .statusCode(HttpStatus.SC_OK)
-                            .header(HttpHeaders.CACHE_CONTROL, "max-age=2592000")
-                            .extract()
-                            .response()
-                            .asByteArray();
+            // first call fetches the favicon and stores it, second call reads it from the database
+            for (int i = 0; i < 2; i++) {
+                io.restassured.response.Response response = fetchFavicon(subscriptionId);
+                Assertions.assertArrayEquals(getFavicon(), response.asByteArray());
+                Assertions.assertEquals("image/png", response.contentType());
+                assertMaxAge(response, EXPIRATION_SECONDS);
+            }
+
+            getMockServerClient().verify(FAVICON_REQUEST, VerificationTimes.once());
+        }
+
+        @Test
+        void storedFaviconIsServedWhenRemoteIsNoLongerAvailable() throws IOException {
+            Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
+            Assertions.assertArrayEquals(getFavicon(), fetchFavicon(subscriptionId).asByteArray());
+
+            getMockServerClient().clear(FAVICON_REQUEST);
+
+            Assertions.assertArrayEquals(getFavicon(), fetchFavicon(subscriptionId).asByteArray());
+        }
+
+        @Test
+        void defaultFaviconIsReturnedAndNotRetriedWhenFaviconIsMissing() throws IOException {
+            Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
+            getMockServerClient().clear(FAVICON_REQUEST);
+
             byte[] defaultFavicon =
                     IOUtils.toByteArray(Objects.requireNonNull(getClass().getResource("/images/default_favicon.gif")));
-            Assertions.assertArrayEquals(defaultFavicon, icon);
+
+            io.restassured.response.Response response = fetchFavicon(subscriptionId);
+            Assertions.assertArrayEquals(defaultFavicon, response.asByteArray());
+            assertMaxAge(response, RETRY_INTERVAL_SECONDS);
+
+            // the favicon is now available but we don't try again until the retry interval has elapsed
+            getMockServerClient()
+                    .when(FAVICON_REQUEST)
+                    .respond(
+                            org.mockserver.model.HttpResponse.response()
+                                    .withHeader(HttpHeaders.CONTENT_TYPE, "image/png")
+                                    .withBody(getFavicon()));
+
+            response = fetchFavicon(subscriptionId);
+            Assertions.assertArrayEquals(defaultFavicon, response.asByteArray());
+            assertMaxAge(response, RETRY_INTERVAL_SECONDS);
+            // only the initial attempt reached the server
+            getMockServerClient().verify(FAVICON_REQUEST, VerificationTimes.once());
+        }
+
+        private io.restassured.response.Response fetchFavicon(Long subscriptionId) {
+            return RestAssured.given()
+                    .get("rest/feed/favicon/{id}", subscriptionId)
+                    .then()
+                    .statusCode(HttpStatus.SC_OK)
+                    .extract()
+                    .response();
+        }
+
+        private void assertMaxAge(io.restassured.response.Response response, long expectedMaxSeconds) {
+            String cacheControl = response.header(HttpHeaders.CACHE_CONTROL);
+            Assertions.assertTrue(cacheControl.matches("max-age=\\d+"), cacheControl);
+            long maxAge = Long.parseLong(cacheControl.substring("max-age=".length()));
+            Assertions.assertTrue(maxAge > expectedMaxSeconds - 300 && maxAge <= expectedMaxSeconds, cacheControl);
         }
     }
 

@@ -2,7 +2,7 @@
 <rss version="2.0">
 	<channel>
 		<title>CommaFeed test feed</title>
-		<link>https://hostname.local/commafeed</link>
+		<link>${mockServerUrl}</link>
 		<description>CommaFeed test feed description</description>
 		<item>
 			<title>Item 2</title>

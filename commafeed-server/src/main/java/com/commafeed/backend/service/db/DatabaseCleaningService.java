@@ -8,6 +8,7 @@ import com.commafeed.backend.dao.FeedEntryContentDAO;
 import com.commafeed.backend.dao.FeedEntryDAO;
 import com.commafeed.backend.dao.FeedEntryDAO.FeedCapacity;
 import com.commafeed.backend.dao.FeedEntryStatusDAO;
+import com.commafeed.backend.dao.FeedFaviconDAO;
 import com.commafeed.backend.dao.UnitOfWork;
 import com.commafeed.backend.model.AbstractModel;
 import com.commafeed.backend.model.Feed;
@@ -29,6 +30,7 @@ public class DatabaseCleaningService {
     private final FeedEntryDAO feedEntryDAO;
     private final FeedEntryContentDAO feedEntryContentDAO;
     private final FeedEntryStatusDAO feedEntryStatusDAO;
+    private final FeedFaviconDAO feedFaviconDAO;
     private final int batchSize;
     private final int orphanedContentsScanSize;
     private final boolean keepStarredEntries;
@@ -41,9 +43,11 @@ public class DatabaseCleaningService {
             FeedEntryDAO feedEntryDAO,
             FeedEntryContentDAO feedEntryContentDAO,
             FeedEntryStatusDAO feedEntryStatusDAO,
+            FeedFaviconDAO feedFaviconDAO,
             MetricRegistry metrics) {
         this.unitOfWork = unitOfWork;
         this.feedDAO = feedDAO;
+        this.feedFaviconDAO = feedFaviconDAO;
         this.feedEntryDAO = feedEntryDAO;
         this.feedEntryContentDAO = feedEntryContentDAO;
         this.feedEntryStatusDAO = feedEntryStatusDAO;
@@ -80,8 +84,11 @@ public class DatabaseCleaningService {
                 } while (entriesDeleted > 0);
             }
             deleted =
-                    unitOfWork.call(
-                            () -> feedDAO.delete(feedDAO.findByIds(feeds.stream().map(AbstractModel::getId).toList())));
+                    unitOfWork.call(() -> {
+                        List<Feed> feedsToDelete = feedDAO.findByIds(feeds.stream().map(AbstractModel::getId).toList());
+                        feedFaviconDAO.deleteByFeeds(feedsToDelete);
+                        return feedDAO.delete(feedsToDelete);
+                    });
             total += deleted;
             log.debug("removed {} feeds without subscriptions", total);
         } while (deleted != 0);

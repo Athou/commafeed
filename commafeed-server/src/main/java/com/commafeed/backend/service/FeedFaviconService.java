@@ -1,9 +1,14 @@
 package com.commafeed.backend.service;
 
+import com.commafeed.CommaFeedConfiguration;
+import com.commafeed.backend.dao.FeedFaviconDAO;
+import com.commafeed.backend.dao.UnitOfWork;
 import com.commafeed.backend.favicon.Favicon;
 import com.commafeed.backend.favicon.FaviconFetcher;
 import com.commafeed.backend.model.Feed;
+import com.commafeed.backend.model.FeedFavicon;
 import com.google.common.io.Resources;
+import com.google.common.util.concurrent.Striped;
 
 import io.quarkus.arc.All;
 
@@ -15,9 +20,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.locks.Lock;
 
 @Singleton
 @Slf4j
@@ -29,10 +37,25 @@ public class FeedFaviconService {
     private static final long MAX_ICON_LENGTH = 100000;
 
     private final List<FaviconFetcher> faviconFetchers;
+    private final FeedFaviconDAO feedFaviconDAO;
+    private final UnitOfWork unitOfWork;
+    private final CommaFeedConfiguration config;
+    private final InstantSource instantSource;
+    private final Striped<Lock> locks = Striped.lazyWeakLock(100000);
     private final Favicon defaultFavicon;
 
-    public FeedFaviconService(@All List<FaviconFetcher> faviconFetchers) throws IOException {
+    public FeedFaviconService(
+            @All List<FaviconFetcher> faviconFetchers,
+            FeedFaviconDAO feedFaviconDAO,
+            UnitOfWork unitOfWork,
+            CommaFeedConfiguration config,
+            InstantSource instantSource)
+            throws IOException {
         this.faviconFetchers = faviconFetchers;
+        this.feedFaviconDAO = feedFaviconDAO;
+        this.unitOfWork = unitOfWork;
+        this.config = config;
+        this.instantSource = instantSource;
         this.defaultFavicon =
                 new Favicon(
                         Resources.toByteArray(
@@ -40,14 +63,80 @@ public class FeedFaviconService {
                         "image/gif");
     }
 
-    public Favicon fetchFavicon(Feed feed) {
+    /**
+     * Get the favicon of a feed. The favicon is read from the database if it has not expired yet, otherwise it is
+     * fetched and stored in the database.
+     *
+     * @return the favicon of the feed, or the default favicon if none could be found, and the date after which the
+     *     favicon should be fetched again
+     */
+    public FaviconResult getFavicon(Feed feed) {
+        FaviconResult stored = findStored(feed);
+        if (stored != null) {
+            return stored;
+        }
+
+        Lock lock = locks.get(feed.getId());
+        lock.lock();
+        try {
+            // another thread may have fetched the favicon while we were waiting for the lock
+            stored = findStored(feed);
+            if (stored != null) {
+                return stored;
+            }
+
+            // fetch outside of a transaction to avoid holding a database connection during http calls
+            Favicon fetched = fetchFromRemote(feed);
+            Instant now = instantSource.instant();
+            save(feed, fetched, now);
+            return toResult(fetched, now);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private FaviconResult findStored(Feed feed) {
+        FeedFavicon stored = unitOfWork.call(() -> feedFaviconDAO.findByFeed(feed));
+        if (stored == null) {
+            return null;
+        }
+
+        Favicon favicon = stored.getIcon() == null ? null : new Favicon(stored.getIcon(), stored.getMediaType());
+        FaviconResult result = toResult(favicon, stored.getFetchDate());
+        return result.expiresAt().isAfter(instantSource.instant()) ? result : null;
+    }
+
+    private void save(Feed feed, Favicon favicon, Instant fetchDate) {
+        unitOfWork.run(() -> {
+            FeedFavicon entity = feedFaviconDAO.findByFeed(feed);
+            if (entity == null) {
+                entity = new FeedFavicon();
+                entity.setFeed(feed);
+            }
+            entity.setIcon(favicon == null ? null : favicon.icon());
+            entity.setMediaType(favicon == null ? null : favicon.mediaType().toString());
+            entity.setFetchDate(fetchDate);
+            if (entity.getId() == null) {
+                feedFaviconDAO.persist(entity);
+            }
+        });
+    }
+
+    private FaviconResult toResult(Favicon favicon, Instant fetchDate) {
+        if (favicon == null) {
+            return new FaviconResult(defaultFavicon, fetchDate.plus(config.favicon().retryInterval()));
+        }
+        return new FaviconResult(favicon, fetchDate.plus(config.favicon().expiration()));
+    }
+
+    private Favicon fetchFromRemote(Feed feed) {
         for (FaviconFetcher faviconFetcher : faviconFetchers) {
             Favicon icon = faviconFetcher.fetch(feed);
             if (isFaviconValid(icon)) {
                 return icon;
             }
         }
-        return defaultFavicon;
+        return null;
     }
 
     private static boolean isFaviconValid(Favicon favicon) {
@@ -73,4 +162,10 @@ public class FeedFaviconService {
 
         return true;
     }
+
+    /**
+     * @param favicon the favicon to return
+     * @param expiresAt the date after which the favicon will be fetched again
+     */
+    public record FaviconResult(Favicon favicon, Instant expiresAt) {}
 }

@@ -23,6 +23,7 @@ import com.commafeed.backend.service.FeedEntryFilteringService;
 import com.commafeed.backend.service.FeedEntryFilteringService.FeedEntryFilterException;
 import com.commafeed.backend.service.FeedEntryService;
 import com.commafeed.backend.service.FeedFaviconService;
+import com.commafeed.backend.service.FeedFaviconService.FaviconResult;
 import com.commafeed.backend.service.FeedSubscriptionService;
 import com.commafeed.backend.service.FeedSubscriptionService.ForceFeedRefreshTooSoonException;
 import com.commafeed.frontend.model.Entries;
@@ -57,6 +58,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.CacheControl;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
@@ -75,11 +77,11 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
-import org.jboss.resteasy.reactive.Cache;
 import org.jboss.resteasy.reactive.RestForm;
 
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -343,7 +345,6 @@ public class FeedREST {
 
     @GET
     @Path("/favicon/{id}")
-    @Cache(maxAge = 2592000)
     @Operation(summary = "Fetch a feed's icon", description = "Fetch a feed's icon")
     public Response getFeedFavicon(
             @Parameter(description = "subscription id", required = true) @PathParam("id") Long id) {
@@ -371,8 +372,14 @@ public class FeedREST {
                     .build();
         }
 
-        Favicon icon = feedFaviconService.fetchFavicon(feed);
-        return Response.ok(icon.icon(), icon.mediaType()).build();
+        FaviconResult result = feedFaviconService.getFavicon(feed);
+        Favicon icon = result.favicon();
+
+        // let the browser cache the favicon until we would fetch it again
+        CacheControl cacheControl = new CacheControl();
+        cacheControl.setNoTransform(false);
+        cacheControl.setMaxAge((int) Math.max(0, Duration.between(Instant.now(), result.expiresAt()).toSeconds()));
+        return Response.ok(icon.icon(), icon.mediaType()).cacheControl(cacheControl).build();
     }
 
     @POST

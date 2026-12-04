@@ -6,6 +6,11 @@
 	<property name="blob_type" value="bytea" dbms="postgresql" />
 	<property name="blob_type" value="blob" dbms="h2,mysql,mariadb,mssql" />
 
+	<!-- mysql/mariadb 'blob' is limited to 64KB, favicons can be larger -->
+	<property name="favicon_blob_type" value="bytea" dbms="postgresql" />
+	<property name="favicon_blob_type" value="mediumblob" dbms="mysql,mariadb" />
+	<property name="favicon_blob_type" value="blob" dbms="h2,mssql" />
+
 	<!-- liquibase uses the 'TIMESTAMP WITHOUT TIME ZONE' type by default, which is not a UTC timestamp -->
 	<!-- postgresql UTC timestamp is actually 'TIMESTAMP WITH TIME ZONE' -->
 	<!-- see https://stackoverflow.com/a/48069726 -->
@@ -41,5 +46,6 @@
 	<include file="changelogs/db.changelog-7.2.xml" />
 	<include file="changelogs/db.changelog-7.5.xml" />
 	<include file="changelogs/db.changelog-7.6.xml" />
+	<include file="changelogs/db.changelog-7.7.xml" />
 
 </databaseChangeLog> 

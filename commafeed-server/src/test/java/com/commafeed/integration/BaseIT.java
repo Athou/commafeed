@@ -39,6 +39,8 @@ import java.util.Objects;
 @Getter
 public abstract class BaseIT {
 
+    protected static final HttpRequest FAVICON_REQUEST =
+            HttpRequest.request().withMethod("GET").withPath("/favicon.ico");
     private static final HttpRequest FEED_REQUEST = HttpRequest.request().withMethod("GET").withPath("/");
 
     @Getter private MockServerClient mockServerClient;
@@ -57,10 +59,24 @@ public abstract class BaseIT {
         this.apiBaseUrl = this.baseUrl + "rest/";
         this.webSocketUrl = "ws://localhost:8085/ws";
 
-        URL resource = Objects.requireNonNull(getClass().getResource("/feed/rss.xml"));
+        this.mockServerClient.when(FEED_REQUEST).respond(HttpResponse.response().withBody(readFeed("/feed/rss.xml")));
+
+        // the feed's <link> points to the mock server, serve a favicon at its root
         this.mockServerClient
-                .when(FEED_REQUEST)
-                .respond(HttpResponse.response().withBody(IOUtils.toString(resource, StandardCharsets.UTF_8)));
+                .when(FAVICON_REQUEST)
+                .respond(
+                        HttpResponse.response()
+                                .withHeader(HttpHeaders.CONTENT_TYPE, "image/png")
+                                .withBody(getFavicon()));
+    }
+
+    protected byte[] getFavicon() throws IOException {
+        return IOUtils.toByteArray(Objects.requireNonNull(getClass().getResource("/feed/favicon.png")));
+    }
+
+    private String readFeed(String path) throws IOException {
+        URL resource = Objects.requireNonNull(getClass().getResource(path));
+        return IOUtils.toString(resource, StandardCharsets.UTF_8).replace("${mockServerUrl}", feedUrl);
     }
 
     @AfterEach
@@ -77,10 +93,7 @@ public abstract class BaseIT {
     protected void feedNowReturnsMoreEntries() throws IOException {
         mockServerClient.clear(FEED_REQUEST);
 
-        URL resource = Objects.requireNonNull(getClass().getResource("/feed/rss_2.xml"));
-        mockServerClient
-                .when(FEED_REQUEST)
-                .respond(HttpResponse.response().withBody(IOUtils.toString(resource, StandardCharsets.UTF_8)));
+        mockServerClient.when(FEED_REQUEST).respond(HttpResponse.response().withBody(readFeed("/feed/rss_2.xml")));
     }
 
     protected void initialSetup(String userName, String password) {

@@ -65,6 +65,10 @@ public interface CommaFeedConfiguration {
     @ConfigDocSection
     FeedRefresh feedRefresh();
 
+    /** Feed favicon settings. */
+    @ConfigDocSection
+    Favicon favicon();
+
     /** Push notification settings. */
     @ConfigDocSection
     PushNotifications pushNotifications();
@@ -226,6 +230,19 @@ public interface CommaFeedConfiguration {
          */
         @WithDefault("0")
         Duration forceRefreshCooldownDuration();
+    }
+
+    interface Favicon {
+        /**
+         * Duration a feed favicon is stored in the database before being fetched again. Favicons are fetched the first
+         * time a user requests them.
+         */
+        @WithDefault("30d")
+        Duration expiration();
+
+        /** Duration to wait before trying again to fetch the favicon of a feed when no favicon could be found. */
+        @WithDefault("1d")
+        Duration retryInterval();
     }
 
     interface PushNotifications {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-feedfavicons-table" author="athou">
+        <createTable tableName="FEEDFAVICONS">
+            <column name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="feed_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="icon" type="${favicon_blob_type}"/>
+            <column name="mediaType" type="VARCHAR(255)"/>
+            <column name="fetchDate" type="${timestamp_type}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint constraintName="fk_feedfavicons_feed_id" baseTableName="FEEDFAVICONS"
+                                 baseColumnNames="feed_id" referencedTableName="FEEDS" referencedColumnNames="id"/>
+
+        <createIndex indexName="feedfavicons_feed_index" tableName="FEEDFAVICONS" unique="true">
+            <column name="feed_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

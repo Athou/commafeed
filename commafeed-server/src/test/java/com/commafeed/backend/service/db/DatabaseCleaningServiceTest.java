@@ -8,6 +8,7 @@ import com.commafeed.backend.dao.FeedEntryContentDAO;
 import com.commafeed.backend.dao.FeedEntryDAO;
 import com.commafeed.backend.dao.FeedEntryDAO.FeedCapacity;
 import com.commafeed.backend.dao.FeedEntryStatusDAO;
+import com.commafeed.backend.dao.FeedFaviconDAO;
 import com.commafeed.backend.dao.UnitOfWork;
 import com.commafeed.backend.model.Feed;
 
@@ -46,6 +47,8 @@ class DatabaseCleaningServiceTest {
 
     @Mock private FeedEntryStatusDAO feedEntryStatusDAO;
 
+    @Mock private FeedFaviconDAO feedFaviconDAO;
+
     @Mock private MetricRegistry metrics;
 
     @Mock private Meter entriesDeletedMeter;
@@ -65,7 +68,14 @@ class DatabaseCleaningServiceTest {
 
         service =
                 new DatabaseCleaningService(
-                        config, unitOfWork, feedDAO, feedEntryDAO, feedEntryContentDAO, feedEntryStatusDAO, metrics);
+                        config,
+                        unitOfWork,
+                        feedDAO,
+                        feedEntryDAO,
+                        feedEntryContentDAO,
+                        feedEntryStatusDAO,
+                        feedFaviconDAO,
+                        metrics);
     }
 
     @Test
@@ -88,6 +98,7 @@ class DatabaseCleaningServiceTest {
 
         Mockito.verify(entriesDeletedMeter, Mockito.times(4)).mark(Mockito.anyLong());
         Mockito.verify(feedDAO, Mockito.times(2)).delete(Mockito.anyList());
+        Mockito.verify(feedFaviconDAO, Mockito.times(2)).deleteByFeeds(Mockito.anyList());
     }
 
     @Test

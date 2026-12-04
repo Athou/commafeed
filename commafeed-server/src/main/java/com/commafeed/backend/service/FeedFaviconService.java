@@ -71,7 +71,7 @@ public class FeedFaviconService {
      *     favicon should be fetched again
      */
     public FaviconResult getFavicon(Feed feed) {
-        FaviconResult stored = findStored(feed);
+        FaviconResult stored = toValidResult(findStored(feed));
         if (stored != null) {
             return stored;
         }
@@ -80,7 +80,8 @@ public class FeedFaviconService {
         lock.lock();
         try {
             // another thread may have fetched the favicon while we were waiting for the lock
-            stored = findStored(feed);
+            FeedFavicon previous = findStored(feed);
+            stored = toValidResult(previous);
             if (stored != null) {
                 return stored;
             }
@@ -88,6 +89,16 @@ public class FeedFaviconService {
             // fetch outside of a transaction to avoid holding a database connection during http calls
             Favicon fetched = fetchFromRemote(feed);
             Instant now = instantSource.instant();
+
+            if (fetched == null && previous != null && previous.getIcon() != null) {
+                // the favicon could not be fetched again, keep serving the previous favicon and try again after the
+                // retry interval instead of replacing it with the default one
+                Favicon previousFavicon = new Favicon(previous.getIcon(), previous.getMediaType());
+                Instant fetchDate = now.minus(config.favicon().expiration()).plus(config.favicon().retryInterval());
+                save(feed, previousFavicon, fetchDate);
+                return toResult(previousFavicon, fetchDate);
+            }
+
             save(feed, fetched, now);
             return toResult(fetched, now);
         } finally {
@@ -95,8 +106,14 @@ public class FeedFaviconService {
         }
     }
 
-    private FaviconResult findStored(Feed feed) {
-        FeedFavicon stored = unitOfWork.call(() -> feedFaviconDAO.findByFeed(feed));
+    private FeedFavicon findStored(Feed feed) {
+        return unitOfWork.call(() -> feedFaviconDAO.findByFeed(feed));
+    }
+
+    /**
+     * @return the result for the stored favicon, or null if there is none or if it has expired
+     */
+    private FaviconResult toValidResult(FeedFavicon stored) {
         if (stored == null) {
             return null;
         }

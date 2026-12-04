@@ -217,6 +217,40 @@ class FeedFaviconServiceTest {
     }
 
     @Test
+    void testKeepsStoredFaviconAndRetriesLaterWhenRefetchFails() {
+        byte[] iconBytes = new byte[1000];
+        FeedFavicon stored = stored(iconBytes, "image/png", NOW.minus(EXPIRATION).minusSeconds(1));
+        Mockito.when(feedFaviconDAO.findByFeed(feed)).thenReturn(stored);
+        Mockito.when(fetcher1.fetch(feed)).thenReturn(null);
+        Mockito.when(fetcher2.fetch(feed)).thenReturn(null);
+
+        FaviconResult result = service.getFavicon(feed);
+
+        // the previous favicon is still served, and fetched again after the retry interval
+        Assertions.assertArrayEquals(iconBytes, result.favicon().icon());
+        Assertions.assertEquals("image/png", result.favicon().mediaType().toString());
+        Assertions.assertEquals(NOW.plus(RETRY_INTERVAL), result.expiresAt());
+
+        Assertions.assertArrayEquals(iconBytes, stored.getIcon());
+        Assertions.assertEquals("image/png", stored.getMediaType());
+        Assertions.assertEquals(NOW.minus(EXPIRATION).plus(RETRY_INTERVAL), stored.getFetchDate());
+        Mockito.verify(feedFaviconDAO, Mockito.never()).persist(Mockito.any());
+    }
+
+    @Test
+    void testKeptFaviconIsServedWithoutFetchingWithinRetryInterval() {
+        byte[] iconBytes = new byte[1000];
+        Instant fetchDate = NOW.minus(EXPIRATION).plus(RETRY_INTERVAL).minusSeconds(1);
+        Mockito.when(feedFaviconDAO.findByFeed(feed)).thenReturn(stored(iconBytes, "image/png", fetchDate));
+
+        FaviconResult result = service.getFavicon(feed);
+
+        Assertions.assertArrayEquals(iconBytes, result.favicon().icon());
+        Assertions.assertEquals(NOW.minusSeconds(1).plus(RETRY_INTERVAL), result.expiresAt());
+        Mockito.verifyNoInteractions(fetcher1, fetcher2);
+    }
+
+    @Test
     void testReturnsDefaultWithoutFetchingWhenMissingFaviconWithinRetryInterval() {
         Instant fetchDate = NOW.minus(RETRY_INTERVAL).plusSeconds(1);
         Mockito.when(feedFaviconDAO.findByFeed(feed)).thenReturn(stored(null, null, fetchDate));

@@ -7,6 +7,7 @@ import com.commafeed.backend.favicon.Favicon;
 import com.commafeed.backend.favicon.FaviconFetcher;
 import com.commafeed.backend.model.Feed;
 import com.commafeed.backend.model.FeedFavicon;
+import com.google.common.collect.Lists;
 import com.google.common.io.Resources;
 import com.google.common.util.concurrent.Striped;
 
@@ -22,7 +23,10 @@ import org.apache.commons.lang3.ArrayUtils;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -35,6 +39,7 @@ public class FeedFaviconService {
             Set.of(MediaType.APPLICATION_XML_TYPE, MediaType.TEXT_HTML_TYPE);
     private static final long MIN_ICON_LENGTH = 100;
     private static final long MAX_ICON_LENGTH = 100000;
+    private static final int STORED_FAVICONS_BATCH_SIZE = 500;
 
     private final List<FaviconFetcher> faviconFetchers;
     private final FeedFaviconDAO feedFaviconDAO;
@@ -104,6 +109,20 @@ public class FeedFaviconService {
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * Get the favicons already stored in the database for the given feeds, without fetching anything. Expired favicons
+     * are returned as well. Feeds without a stored favicon, or for which no favicon could be found, are not included.
+     */
+    public Map<Long, Favicon> getStoredFavicons(Collection<Feed> feeds) {
+        Map<Long, Favicon> favicons = new HashMap<>();
+        for (List<Feed> partition : Lists.partition(List.copyOf(feeds), STORED_FAVICONS_BATCH_SIZE)) {
+            unitOfWork.call(() -> feedFaviconDAO.findByFeeds(partition)).stream()
+                    .filter(f -> f.getIcon() != null)
+                    .forEach(f -> favicons.put(f.getFeed().getId(), new Favicon(f.getIcon(), f.getMediaType())));
+        }
+        return favicons;
     }
 
     private FeedFavicon findStored(Feed feed) {

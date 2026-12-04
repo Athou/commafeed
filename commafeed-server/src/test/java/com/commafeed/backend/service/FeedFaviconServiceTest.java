@@ -25,6 +25,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 @ExtendWith(MockitoExtension.class)
@@ -274,6 +276,28 @@ class FeedFaviconServiceTest {
 
         Assertions.assertEquals(validFavicon, result.favicon());
         Assertions.assertEquals(NOW.plus(EXPIRATION), result.expiresAt());
+    }
+
+    @Test
+    void testGetStoredFaviconsReturnsStoredIconsWithoutFetching() {
+        Feed feedWithoutIcon = new Feed();
+        feedWithoutIcon.setId(2L);
+        FeedFavicon missing = new FeedFavicon();
+        missing.setFeed(feedWithoutIcon);
+        missing.setFetchDate(NOW);
+
+        byte[] iconBytes = new byte[1000];
+        // expired favicons are still returned
+        FeedFavicon expired = stored(iconBytes, "image/png", NOW.minus(EXPIRATION).minusSeconds(1));
+
+        Mockito.when(feedFaviconDAO.findByFeeds(List.of(feed, feedWithoutIcon))).thenReturn(List.of(expired, missing));
+
+        Map<Long, Favicon> result = service.getStoredFavicons(List.of(feed, feedWithoutIcon));
+
+        Assertions.assertEquals(Set.of(1L), result.keySet());
+        Assertions.assertArrayEquals(iconBytes, result.get(1L).icon());
+        Assertions.assertEquals(MediaType.valueOf("image/png"), result.get(1L).mediaType());
+        Mockito.verifyNoInteractions(fetcher1, fetcher2);
     }
 
     private FeedFavicon stored(byte[] icon, String mediaType, Instant fetchDate) {

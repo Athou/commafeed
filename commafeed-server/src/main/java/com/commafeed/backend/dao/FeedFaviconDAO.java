@@ -12,6 +12,7 @@ import jakarta.persistence.criteria.CriteriaDelete;
 import org.hibernate.query.criteria.CriteriaDefinition;
 
 import java.util.Collection;
+import java.util.List;
 
 @Singleton
 public class FeedFaviconDAO extends GenericDAO<FeedFavicon> {
@@ -32,6 +33,21 @@ public class FeedFaviconDAO extends GenericDAO<FeedFavicon> {
                 .stream()
                 .findFirst()
                 .orElse(null);
+    }
+
+    public List<FeedFavicon> findByFeeds(Collection<Feed> feeds) {
+        if (feeds.isEmpty()) {
+            return List.of();
+        }
+
+        return query(
+                        new CriteriaDefinition<>(getEntityManager(), FeedFavicon.class) {
+                            {
+                                var favicon = from(FeedFavicon.class);
+                                where(favicon.get(FeedFavicon_.feed).in(feeds));
+                            }
+                        })
+                .getResultList();
     }
 
     public int deleteByFeeds(Collection<Feed> feeds) {

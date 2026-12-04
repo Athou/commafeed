@@ -21,6 +21,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockserver.verify.VerificationTimes;
+
+import java.io.IOException;
+import java.util.Base64;
 
 @QuarkusTest
 class FeverIT extends BaseIT {
@@ -181,10 +185,22 @@ class FeverIT extends BaseIT {
     }
 
     @Test
-    void favicons() {
-        subscribe(getFeedUrl());
+    void favicons() throws IOException {
+        Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
+
+        // the favicon has not been stored yet, the fever api does not fetch it
         FeverResponse feverResponse = client.execute("favicons");
         Assertions.assertTrue(feverResponse.getFavicons().isEmpty());
+        getMockServerClient().verify(FAVICON_REQUEST, VerificationTimes.never());
+
+        // the web client requests the favicon, which fetches and stores it
+        RestAssured.given().get("rest/feed/favicon/{id}", subscriptionId).then().statusCode(HttpStatus.SC_OK);
+
+        feverResponse = client.execute("favicons");
+        Assertions.assertEquals(1, feverResponse.getFavicons().size());
+        Assertions.assertEquals(
+                "data:image/png;base64," + Base64.getEncoder().encodeToString(getFavicon()),
+                feverResponse.getFavicons().getFirst().getData());
     }
 
     @Test

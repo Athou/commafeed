@@ -49,6 +49,7 @@ function Providers(
                 theme={{
                     primaryColor: primaryColor,
                     fontFamily: "Open Sans",
+                    cursorType: "pointer",
                     colors: {
                         // keep using dark colors from mantine v6
                         // https://v6.mantine.dev/theming/colors/#default-colors

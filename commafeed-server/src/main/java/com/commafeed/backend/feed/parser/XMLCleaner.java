@@ -5,16 +5,15 @@ import jakarta.inject.Singleton;
 import org.ahocorasick.trie.Emit;
 import org.ahocorasick.trie.Trie;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jdom2.Verifier;
 
 import java.util.Collection;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Singleton
 public class XMLCleaner {
 
-    private static final Pattern DOCTYPE_START_PATTERN = Pattern.compile("<!DOCTYPE", Pattern.CASE_INSENSITIVE);
+    private static final String DOCTYPE = "<!DOCTYPE";
 
     private final Trie trie = Trie.builder().ignoreOverlaps().addKeywords(HtmlEntities.HTML_ENTITIES).build();
 
@@ -77,22 +76,24 @@ public class XMLCleaner {
             return null;
         }
 
-        // Equivalent to removing all matches of "<!DOCTYPE[^>]*>", without the quadratic cost of that regex when the
-        // input contains many "<!DOCTYPE" and no closing bracket after them.
-        Matcher matcher = DOCTYPE_START_PATTERN.matcher(xml);
+        // Remove everything from "<!DOCTYPE" to the next ">", in linear time.
+        // We look for "<!DOCTYPE" in the output instead of the input, so that fragments joined together by a removal
+        // are also removed (e.g. "<!DOCT<!DOCTYPE x>YPE y>").
         StringBuilder sb = new StringBuilder(xml.length());
-
-        int pos = 0;
-        while (matcher.find(pos)) {
-            int end = xml.indexOf('>', matcher.end());
-            if (end < 0) {
-                break;
+        int doctypeStart = -1;
+        for (int i = 0; i < xml.length(); i++) {
+            char c = xml.charAt(i);
+            if (doctypeStart >= 0 && c == '>') {
+                sb.setLength(doctypeStart);
+                doctypeStart = -1;
+            } else {
+                sb.append(c);
+                if (doctypeStart < 0 && Strings.CI.endsWith(sb, DOCTYPE)) {
+                    doctypeStart = sb.length() - DOCTYPE.length();
+                }
             }
-
-            sb.append(xml, pos, matcher.start());
-            pos = end + 1;
         }
 
-        return sb.append(xml, pos, xml.length()).toString();
+        return sb.toString();
     }
 }

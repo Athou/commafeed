@@ -301,6 +301,26 @@ class XMLCleanerTest {
         }
 
         @Test
+        void removesDoctypeReassembledFromFragments() {
+            String source = "<!DOCT<!DOCTYPE x>YPE rss><rss></rss>";
+            Assertions.assertEquals("<rss></rss>", xmlCleaner.removeDoctypeDeclarations(source));
+        }
+
+        @Test
+        void removesDeeplyNestedDoctypeFragments() {
+            String source = "<!DO<!DO<!DOCTYPE>CTYPE>CTYPE x><rss></rss>";
+            Assertions.assertEquals("<rss></rss>", xmlCleaner.removeDoctypeDeclarations(source));
+        }
+
+        @Test
+        void handlesDeeplyNestedDoctypeFragmentsInLinearTime() {
+            String source = "<!DO".repeat(64000) + "<!DOCTYPE>" + "CTYPE>".repeat(64000) + "<rss></rss>";
+            Assertions.assertTimeout(
+                    Duration.ofSeconds(2),
+                    () -> Assertions.assertEquals("<rss></rss>", xmlCleaner.removeDoctypeDeclarations(source)));
+        }
+
+        @Test
         void handlesManyUnterminatedDoctypesInLinearTime() {
             String source = "<!DOCTYPE".repeat(64000);
             Assertions.assertTimeout(

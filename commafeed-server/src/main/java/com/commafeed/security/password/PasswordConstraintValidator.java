@@ -26,7 +26,7 @@ public class PasswordConstraintValidator implements ConstraintValidator<ValidPas
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        if (StringUtils.isBlank(value)) {
+        if (StringUtils.isEmpty(value)) {
             return true;
         }
 

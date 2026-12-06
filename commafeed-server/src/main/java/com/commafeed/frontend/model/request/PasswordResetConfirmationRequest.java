@@ -3,6 +3,7 @@ package com.commafeed.frontend.model.request;
 import com.commafeed.security.password.ValidPassword;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 
@@ -28,7 +29,7 @@ public class PasswordResetConfirmationRequest implements Serializable {
     private String token;
 
     @Schema(description = "new password", required = true)
-    @NotEmpty
+    @NotBlank
     @ValidPassword
     private String password;
 }

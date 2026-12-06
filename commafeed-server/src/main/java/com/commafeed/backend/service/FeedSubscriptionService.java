@@ -55,6 +55,12 @@ public class FeedSubscriptionService {
     }
 
     public long subscribe(User user, String url, String title, FeedCategory category, int position) {
+        String sanitizedUrl = Urls.sanitize(url);
+        if (sanitizedUrl == null) {
+            throw new FeedSubscriptionException("Invalid feed URL: " + url);
+        }
+        url = sanitizedUrl;
+
         Integer maxFeedsPerUser = config.database().cleanup().maxFeedsPerUser();
         if (maxFeedsPerUser > 0 && feedSubscriptionDAO.count(user) >= maxFeedsPerUser) {
             String message =

@@ -1,8 +1,6 @@
 import { msg } from "@lingui/core/macro"
-import { useLingui } from "@lingui/react"
-import { Box, Center, CloseButton, Divider, Group, Indicator, Popover, TextInput } from "@mantine/core"
-import { useForm } from "@mantine/form"
-import { type ReactNode, useEffect } from "react"
+import { Box, Center, Divider, Group } from "@mantine/core"
+import type { ReactNode } from "react"
 import {
     TbArrowDown,
     TbArrowUp,
@@ -11,7 +9,6 @@ import {
     TbEye,
     TbEyeOff,
     TbRefresh,
-    TbSearch,
     TbSettings,
     TbSortAscending,
     TbSortDescending,
@@ -20,7 +17,6 @@ import {
 import {
     markAllAsReadWithConfirmationIfRequired,
     reloadEntries,
-    search,
     selectNextEntry,
     selectPreviousEntry,
 } from "@/app/entries/thunks"
@@ -31,6 +27,7 @@ import { Loader } from "@/components/Loader"
 import { useActionButton } from "@/hooks/useActionButton"
 import { useBrowserExtension } from "@/hooks/useBrowserExtension"
 import { useMobile } from "@/hooks/useMobile"
+import { EntrySearch } from "./EntrySearch"
 import { ProfileMenu } from "./ProfileMenu"
 
 function HeaderDivider() {
@@ -64,19 +61,8 @@ const iconSize = 18
 export function Header() {
     const settings = useAppSelector(state => state.user.settings)
     const profile = useAppSelector(state => state.user.profile)
-    const searchFromStore = useAppSelector(state => state.entries.search)
     const { isBrowserExtensionPopup, openSettingsPage, openAppInNewTab } = useBrowserExtension()
     const dispatch = useAppDispatch()
-    const { _ } = useLingui()
-
-    const searchForm = useForm<{ search: string }>()
-    const { setValues } = searchForm
-
-    useEffect(() => {
-        setValues({
-            search: searchFromStore,
-        })
-    }, [setValues, searchFromStore])
 
     if (!settings) return <Loader />
 
@@ -160,28 +146,7 @@ export function Header() {
                     onClick={toggleReadingOrder}
                 />
 
-                <Popover>
-                    <Popover.Target>
-                        <Indicator disabled={!searchFromStore}>
-                            <ActionButton icon={<TbSearch size={iconSize} />} label={msg`Search`} />
-                        </Indicator>
-                    </Popover.Target>
-                    <Popover.Dropdown>
-                        <form onSubmit={searchForm.onSubmit(async values => await dispatch(search(values.search)))}>
-                            <TextInput
-                                placeholder={_(msg`Search`)}
-                                {...searchForm.getInputProps("search")}
-                                leftSection={<TbSearch size={iconSize} />}
-                                rightSection={
-                                    <CloseButton
-                                        onClick={async () => await (searchFromStore && dispatch(search("")))}
-                                    />
-                                }
-                                autoFocus
-                            />
-                        </form>
-                    </Popover.Dropdown>
-                </Popover>
+                <EntrySearch />
 
                 <HeaderDivider />
 

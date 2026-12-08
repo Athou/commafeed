@@ -104,6 +104,10 @@ msgstr "API 토큰"
 msgid "App token"
 msgstr "앱 토큰"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "<0>{categoryName}</0> 카테고리를 삭제하시겠습니까?"
@@ -197,6 +201,14 @@ msgstr "API 키가 있는 경우 비밀번호를 변경하면 새 API 키가 생
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "피드가 작동하는지 확인"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "사용자 편집"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "활성화"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "모바일에서는 화면 하단에 작업 버튼 표시"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "컴팩트, 코지, 상세 모드에만 적용됩니다."
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "앗!"
@@ -833,6 +853,14 @@ msgstr "기본 색상"
 msgid "Profile"
 msgstr "프로필"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "푸시 알림 서비스"
@@ -916,7 +944,7 @@ msgstr "항목 간 탐색 시 부드럽게 스크롤"
 msgid "Scrolling"
 msgstr "스크롤"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "검색"

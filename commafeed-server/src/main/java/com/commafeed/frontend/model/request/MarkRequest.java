@@ -26,9 +26,16 @@ public class MarkRequest implements Serializable {
     @Schema(description = "mark only entries older than this")
     private Long olderThan;
 
+    @Schema(description = "only mark entries published at or after this Unix timestamp in milliseconds")
+    private Long publishedFrom;
+
+    @Schema(description = "only mark entries published strictly before this Unix timestamp in milliseconds")
+    private Long publishedBefore;
+
     @Schema(
             description =
-                    "pass the timestamp you got from the entry list to avoid marking entries that may have been fetched in the mean time and never displayed")
+                    "pass the timestamp you got from the entry list to avoid marking entries that may have been fetched"
+                            + " in the mean time and never displayed")
     private Long insertedBefore;
 
     @Schema(description = "only mark read if a feed has these keywords in the title or rss content")

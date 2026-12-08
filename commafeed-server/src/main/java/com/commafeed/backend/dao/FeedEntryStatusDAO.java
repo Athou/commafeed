@@ -3,6 +3,7 @@ package com.commafeed.backend.dao;
 import com.commafeed.CommaFeedConfiguration;
 import com.commafeed.backend.feed.FeedEntryKeyword;
 import com.commafeed.backend.feed.FeedEntryKeyword.Mode;
+import com.commafeed.backend.feed.PublicationDateRange;
 import com.commafeed.backend.model.FeedEntry;
 import com.commafeed.backend.model.FeedEntryContent;
 import com.commafeed.backend.model.FeedEntryContent_;
@@ -101,6 +102,18 @@ public class FeedEntryStatusDAO extends GenericDAO<FeedEntryStatus> {
             int limit,
             ReadingOrder order,
             boolean includeContent) {
+        return findStarred(user, keywords, newerThan, offset, limit, order, includeContent, PublicationDateRange.ALL);
+    }
+
+    public List<FeedEntryStatus> findStarred(
+            User user,
+            List<FeedEntryKeyword> keywords,
+            Instant newerThan,
+            int offset,
+            int limit,
+            ReadingOrder order,
+            boolean includeContent,
+            PublicationDateRange dates) {
         var criteria =
                 new CriteriaDefinition<>(getEntityManager(), FeedEntryStatus.class) {
                     {
@@ -119,6 +132,13 @@ public class FeedEntryStatusDAO extends GenericDAO<FeedEntryStatus> {
 
                         if (newerThan != null) {
                             restrict(greaterThan(status.get(FeedEntryStatus_.entryInserted), newerThan));
+                        }
+
+                        if (dates.from() != null) {
+                            restrict(greaterThanOrEqualTo(status.get(FeedEntryStatus_.entryPublished), dates.from()));
+                        }
+                        if (dates.before() != null) {
+                            restrict(lessThan(status.get(FeedEntryStatus_.entryPublished), dates.before()));
                         }
 
                         if (order == ReadingOrder.ASC) {
@@ -164,6 +184,36 @@ public class FeedEntryStatusDAO extends GenericDAO<FeedEntryStatus> {
             String tag,
             Long minEntryId,
             Long maxEntryId) {
+        return findBySubscriptions(
+                user,
+                subs,
+                unreadOnly,
+                keywords,
+                newerThan,
+                offset,
+                limit,
+                order,
+                includeContent,
+                tag,
+                minEntryId,
+                maxEntryId,
+                PublicationDateRange.ALL);
+    }
+
+    public List<FeedEntryStatus> findBySubscriptions(
+            User user,
+            List<FeedSubscription> subs,
+            boolean unreadOnly,
+            List<FeedEntryKeyword> keywords,
+            Instant newerThan,
+            int offset,
+            int limit,
+            ReadingOrder order,
+            boolean includeContent,
+            String tag,
+            Long minEntryId,
+            Long maxEntryId,
+            PublicationDateRange dates) {
         Map<Long, List<FeedSubscription>> subsByFeedId =
                 subs.stream().collect(Collectors.groupingBy(s -> s.getFeed().getId()));
 
@@ -207,6 +257,13 @@ public class FeedEntryStatusDAO extends GenericDAO<FeedEntryStatus> {
 
                         if (maxEntryId != null) {
                             restrict(lessThan(entry.get(FeedEntry_.id), maxEntryId));
+                        }
+
+                        if (dates.from() != null) {
+                            restrict(greaterThanOrEqualTo(entry.get(FeedEntry_.published), dates.from()));
+                        }
+                        if (dates.before() != null) {
+                            restrict(lessThan(entry.get(FeedEntry_.published), dates.before()));
                         }
 
                         if (order != null) {

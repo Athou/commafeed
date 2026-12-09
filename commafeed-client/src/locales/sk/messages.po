@@ -104,6 +104,10 @@ msgstr "Token API"
 msgid "App token"
 msgstr "Token aplikácie"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "Naozaj chcete odstrániť kategóriu <0>{categoryName}</0>?"
@@ -197,6 +201,14 @@ msgstr "Zmena hesla vygeneruje nový kľúč API, ak nejaký máte"
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "Skontrolujte, či feed funguje"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "Upravte používateľa"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "Povolené"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "V mobile zobrazovať tlačidlá akcií v spodnej časti obrazovky"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "Platí len pre kompaktný, útulný a detailný režim"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Ojoj!"
@@ -833,6 +853,14 @@ msgstr "Primárna farba"
 msgid "Profile"
 msgstr "Profil"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "Služba push notifikácií"
@@ -916,7 +944,7 @@ msgstr "Pri navigácii medzi položkami plynulo rolujte"
 msgid "Scrolling"
 msgstr "Rolovanie"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "Hľadaj"

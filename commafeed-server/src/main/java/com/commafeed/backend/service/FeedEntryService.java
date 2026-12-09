@@ -6,6 +6,7 @@ import com.commafeed.backend.dao.FeedEntryStatusDAO;
 import com.commafeed.backend.dao.FeedSubscriptionDAO;
 import com.commafeed.backend.feed.FeedEntryKeyword;
 import com.commafeed.backend.feed.FeedUtils;
+import com.commafeed.backend.feed.PublicationDateRange;
 import com.commafeed.backend.feed.parser.FeedParserResult.Entry;
 import com.commafeed.backend.model.Feed;
 import com.commafeed.backend.model.FeedEntry;
@@ -118,14 +119,30 @@ public class FeedEntryService {
             Instant insertedBefore,
             List<FeedEntryKeyword> keywords,
             String tag) {
+        markSubscriptionEntries(
+                user, subscriptions, olderThan, insertedBefore, keywords, tag, PublicationDateRange.ALL);
+    }
+
+    public void markSubscriptionEntries(
+            User user,
+            List<FeedSubscription> subscriptions,
+            Instant olderThan,
+            Instant insertedBefore,
+            List<FeedEntryKeyword> keywords,
+            String tag,
+            PublicationDateRange dates) {
         List<FeedEntryStatus> statuses =
                 feedEntryStatusDAO.findBySubscriptions(
-                        user, subscriptions, true, keywords, null, -1, -1, null, false, tag, null, null);
+                        user, subscriptions, true, keywords, null, -1, -1, null, false, tag, null, null, dates);
         markList(statuses, olderThan, insertedBefore);
     }
 
     public void markStarredEntries(User user, Instant olderThan, Instant insertedBefore) {
-        List<FeedEntryStatus> statuses = feedEntryStatusDAO.findStarred(user, null, null, -1, -1, null, false);
+        markStarredEntries(user, olderThan, insertedBefore, PublicationDateRange.ALL);
+    }
+
+    public void markStarredEntries(User user, Instant olderThan, Instant insertedBefore, PublicationDateRange dates) {
+        List<FeedEntryStatus> statuses = feedEntryStatusDAO.findStarred(user, null, null, -1, -1, null, false, dates);
         markList(statuses, olderThan, insertedBefore);
     }
 

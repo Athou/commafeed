@@ -104,6 +104,10 @@ msgstr "API токен"
 msgid "App token"
 msgstr "Токен приложения"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "Вы уверены, что хотите удалить категорию <0>{categoryName}</0>?"
@@ -197,6 +201,14 @@ msgstr "При изменении пароля будет сгенерирова
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "Проверьте, работает ли лента."
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "Редактировать пользователя"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "Включено"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "На мобильных устройствах отображать кн
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "Применяется только к компактному, уютному и подробному режимам"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Ой!"
@@ -833,6 +853,14 @@ msgstr "Основной цвет"
 msgid "Profile"
 msgstr "Профиль"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "Служба пуш-уведомлений"
@@ -916,7 +944,7 @@ msgstr "Плавная прокрутка при переходе между з�
 msgid "Scrolling"
 msgstr "Прокрутка"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "Поиск"

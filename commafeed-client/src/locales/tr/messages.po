@@ -104,6 +104,10 @@ msgstr "API jetonu"
 msgid "App token"
 msgstr "Uygulama jetonu"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "<0>{categoryName}</0> kategorisini silmek istediğinizden emin misiniz?"
@@ -197,6 +201,14 @@ msgstr "Şifreyi değiştirmek, varsa yeni bir API anahtarı oluşturacak"
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "Feed'in çalışıp çalışmadığını kontrol edin"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "Kullanıcıyı düzenle"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "Etkin"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "Mobilde, eylem düğmelerini ekranın altında göster"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "Yalnızca kompakt, rahat ve detaylı modlar için geçerlidir"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Hata!"
@@ -833,6 +853,14 @@ msgstr "Birincil renk"
 msgid "Profile"
 msgstr "Profil"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "Push bildirim servisi"
@@ -916,7 +944,7 @@ msgstr "Girişler arasında gezinirken sorunsuz ilerleyin"
 msgid "Scrolling"
 msgstr "Kaydırma"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "Ara"

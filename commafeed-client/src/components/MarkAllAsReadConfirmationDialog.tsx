@@ -2,6 +2,7 @@ import { Trans } from "@lingui/react/macro"
 import { Button, Code, Group, Modal, Slider, Stack, Text } from "@mantine/core"
 import { useState } from "react"
 import { Constants } from "@/app/constants"
+import { publicationDateRequest } from "@/app/entries/publication-dates"
 import { setMarkAllAsReadConfirmationDialogOpen } from "@/app/entries/slice"
 import { markAllEntries } from "@/app/entries/thunks"
 import { useAppDispatch, useAppSelector } from "@/app/store"
@@ -13,6 +14,7 @@ export function MarkAllAsReadConfirmationDialog() {
     const source = useAppSelector(state => state.entries.source)
     const sourceLabel = useAppSelector(state => state.entries.sourceLabel)
     const entriesTimestamp = useAppSelector(state => state.entries.timestamp) ?? Date.now()
+    const publicationDates = useAppSelector(state => state.entries.publicationDates)
     const search = useAppSelector(state => state.entries.search)
     const markAllAsReadNavigateToNextUnread = useAppSelector(
         state => state.user.settings?.markAllAsReadNavigateToNextUnread
@@ -30,6 +32,7 @@ export function MarkAllAsReadConfirmationDialog() {
                     olderThan: Date.now() - threshold * 24 * 60 * 60 * 1000,
                     insertedBefore: entriesTimestamp,
                     keywords: search,
+                    ...publicationDateRequest(publicationDates),
                 },
             })
         )
@@ -59,6 +62,11 @@ export function MarkAllAsReadConfirmationDialog() {
                         </Trans>
                     )}
                 </Text>
+                {(publicationDates?.from || publicationDates?.to) && (
+                    <Text size="sm">
+                        <Trans>Only entries within the selected publication dates will be marked as read.</Trans>
+                    </Text>
+                )}
                 <Slider
                     py="xl"
                     min={0}

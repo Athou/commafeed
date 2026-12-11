@@ -8,14 +8,14 @@ Start CommaFeed with a H2 embedded database. The app will be accessible on http:
 
 ### docker
 
-`docker run --name commafeed --detach --publish 8082:8082 --restart unless-stopped --volume /path/to/commafeed/data:/commafeed/data --memory 256M athou/commafeed:latest-h2`
+`docker run --name commafeed --detach --publish 8082:8082 --restart unless-stopped --volume /path/to/commafeed/data:/commafeed/data --memory 256M athou/commafeed:latest`
 
 ### docker-compose
 
 ```
 services:
   commafeed:
-    image: athou/commafeed:latest-h2
+    image: athou/commafeed:latest
     restart: unless-stopped
     volumes:
       - ./data:/commafeed/data
@@ -30,17 +30,17 @@ services:
 ## Advanced
 
 While using the H2 embedded database is perfectly fine for small instances, you may want to have more control over the
-database. Here's an example that uses PostgreSQL (note the image tag change from `latest-h2` to `latest-postgresql`):
+database. Here's an example that uses PostgreSQL:
 
 ```
 services:
   commafeed:
-    image: athou/commafeed:latest-postgresql
+    image: athou/commafeed:latest
     restart: unless-stopped
     environment:
-      - QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://postgresql:5432/commafeed
-      - QUARKUS_DATASOURCE_USERNAME=commafeed
-      - QUARKUS_DATASOURCE_PASSWORD=commafeed
+      - QUARKUS_DATASOURCE_POSTGRESQL_JDBC_URL=jdbc:postgresql://postgresql:5432/commafeed
+      - QUARKUS_DATASOURCE_POSTGRESQL_USERNAME=commafeed
+      - QUARKUS_DATASOURCE_POSTGRESQL_PASSWORD=commafeed
     deploy:
       resources:
         limits:
@@ -59,12 +59,13 @@ services:
       - ./data:/var/lib/postgresql
 ```
 
-CommaFeed also supports:
+CommaFeed also supports MySQL and MariaDB, replace `POSTGRESQL` with `MYSQL` or `MARIADB` in the environment variables
+above and use the corresponding url:
 
 - MySQL:
-  `QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
+  `QUARKUS_DATASOURCE_MYSQL_JDBC_URL=jdbc:mysql://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
 - MariaDB:
-  `QUARKUS_DATASOURCE_JDBC_URL=jdbc:mariadb://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
+  `QUARKUS_DATASOURCE_MARIADB_JDBC_URL=jdbc:mariadb://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
 
 ## Configuration
 
@@ -79,11 +80,10 @@ When CommaFeed is up and running, you can subscribe to [this feed](https://githu
 
 ## Docker tags
 
-Tags are of the form `<version>-<database>[-jvm]` where:
+Tags are of the form `<version>[-jvm]` where:
 
 - `<version>` is either:
     - a specific CommaFeed version (e.g. `5.0.0`)
     - `latest` (always points to the latest version)
     - `master` (always points to the latest git commit)
-- `<database>` is the database to use (`h2`, `postgresql`, `mysql` or `mariadb`)
 - `-jvm` is optional and indicates that CommaFeed is running on a JVM, and not compiled natively.

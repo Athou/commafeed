@@ -57,7 +57,7 @@ because they do not share revenue with the project.
 ### Download a precompiled package
 
 Go to the [release page](https://github.com/Athou/commafeed/releases) and download the latest version for your operating
-system and database of choice.
+system.
 
 There are two types of packages:
 
@@ -71,41 +71,43 @@ memory usage.
 
 ### Build from sources
 
-    ./mvnw clean package [-P<database> [-Pnative]] [-DskipTests]
+    ./mvnw clean package [-Pnative] [-DskipTests]
 
-- `<database>` can be one of `h2`, `postgresql`, `mysql` or `mariadb`. The default is `h2`.
 - `-Pnative` compiles the application to native code. This requires either GraalVM to be installed (`GRAALVM_HOME` environment
   variable pointing to a GraalVM installation) or a container environment to be available (docker/podman/...).
 - `-DskipTests` to speed up the build process by skipping tests.
+- Tests run against H2. To run them against another database, set the `QUARKUS_DATASOURCE_<DATABASE>_ACTIVE=true`
+  environment variable. The database is started in a container and requires a
+  container environment (docker/podman/...).
 
 When the build is complete:
 
 - a zip containing all jars required to run the application is located at
-  `commafeed-server/target/commafeed-<version>-<database>-jvm.zip`. Extract it and run the application with
+  `commafeed-server/target/commafeed-<version>-jvm.zip`. Extract it and run the application with
   `java -jar quarkus-run.jar`
 - if you used the native profile, the executable is located at
-  `commafeed-server/target/commafeed-<version>-<database>-<platform>-<arch>-runner[.exe]`
+  `commafeed-server/target/commafeed-<version>-<platform>-<arch>-runner[.exe]`
 
 ### Distribution packages
 
-- Arch Linux users can use [the CommaFeed package on AUR](https://aur.archlinux.org/pkgbase/commafeed), which builds native binaries with GraalVM for all supported databases.
+- Arch Linux users can use [the CommaFeed package on AUR](https://aur.archlinux.org/pkgbase/commafeed), which builds native binaries with GraalVM.
 
 ## Configuration
 
 CommaFeed doesn't require any configuration to run with its embedded database (H2). The database file will be stored in
 the `data` directory of the current directory.
 
-To use a different database, you will need to configure the following properties:
+To use a different database, configure its connection, where `<database>` is one of `postgresql`, `mysql` or
+`mariadb`. CommaFeed uses the database whose url is set, and falls back to H2 when none is:
 
-- `quarkus.datasource.jdbc.url`
-    - e.g. for H2: `jdbc:h2:./data/db;DEFRAG_ALWAYS=TRUE`
+- `quarkus.datasource.<database>.jdbc.url`
     - e.g. for PostgreSQL: `jdbc:postgresql://localhost:5432/commafeed`
     - e.g. for MySQL:
       `jdbc:mysql://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
     - e.g. for MariaDB:
       `jdbc:mariadb://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
-- `quarkus.datasource.username`
-- `quarkus.datasource.password`
+- `quarkus.datasource.<database>.username`
+- `quarkus.datasource.<database>.password`
 
 There are multiple ways to configure CommaFeed:
 

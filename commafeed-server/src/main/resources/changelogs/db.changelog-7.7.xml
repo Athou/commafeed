@@ -3,6 +3,20 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
+    <changeSet id="convert-tables-to-innodb-utf8mb4" author="athou" dbms="mysql,mariadb">
+        <sql>ALTER TABLE USERS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE USERROLES ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE USERSETTINGS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDCATEGORIES ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDSUBSCRIPTIONS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDENTRYCONTENTS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDENTRIES ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDENTRYSTATUSES ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE FEEDENTRYTAGS ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+        <sql>ALTER TABLE hibernate_sequences ENGINE = InnoDB, CONVERT TO CHARACTER SET utf8mb4</sql>
+    </changeSet>
+
     <changeSet id="create-feedfavicons-table" author="athou">
         <createTable tableName="FEEDFAVICONS">
             <column name="id" type="BIGINT">

@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.7.1]
+
+- Fix the database migration failing on MySQL/MariaDB when tables use the MyISAM storage engine. All tables are now
+  converted to InnoDB and utf8mb4 on MySQL/MariaDB, which may take a while on large databases (#2433)
+    - If CommaFeed 7.7.0 failed to start with a foreign key error, run `DROP TABLE FEEDFAVICONS;` on your database
+      before starting 7.7.1
+
 ## [7.7.0]
 
 - Favicons are now stored in the database instead of being fetched on every request. They are refreshed after

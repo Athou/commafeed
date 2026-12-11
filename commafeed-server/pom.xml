@@ -18,9 +18,6 @@
         <!-- renovate: depName=com.google.googlejavaformat:google-java-format -->
         <google-java-format.version>2.0.0</google-java-format.version>
 
-        <build.database>h2</build.database>
-        <!-- minimum database version supported by Hibernate, see https://docs.hibernate.org/orm/8.0/dialect/#_supported_dialects -->
-        <build.database.version>2.1.214</build.database.version>
     </properties>
 
     <dependencyManagement>
@@ -51,42 +48,6 @@
         </extensions>
         <plugins>
             <plugin>
-                <artifactId>maven-help-plugin</artifactId>
-                <version>3.6.0</version>
-                <executions>
-                    <execution>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>active-profiles</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>properties-maven-plugin</artifactId>
-                <version>1.5.0</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>set-system-properties</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <properties>
-                        <property>
-                            <name>quarkus.datasource.db-kind</name>
-                            <value>${build.database}</value>
-                        </property>
-                        <property>
-                            <name>quarkus.datasource.db-version</name>
-                            <value>${build.database.version}</value>
-                        </property>
-                    </properties>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.version}</version>
@@ -95,7 +56,7 @@
                     <properties>
                         <quarkus.package.output-name>commafeed-${project.version}</quarkus.package.output-name>
                         <quarkus.package.runner-suffix>
-                            -${build.database}-${os.detected.name}-${os.detected.arch}-runner
+                            -${os.detected.name}-${os.detected.arch}-runner
                         </quarkus.package.runner-suffix>
                     </properties>
                 </configuration>
@@ -157,7 +118,7 @@
                             <goal>single</goal>
                         </goals>
                         <configuration>
-                            <finalName>commafeed-${project.version}-${build.database}-jvm</finalName>
+                            <finalName>commafeed-${project.version}-jvm</finalName>
                             <appendAssemblyId>false</appendAssemblyId>
                             <descriptors>
                                 <descriptor>src/main/assembly/zip-quarkus-app.xml</descriptor>
@@ -174,8 +135,6 @@
                     <argLine>@{argLine}</argLine>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
-                        <quarkus.datasource.db-kind>${build.database}</quarkus.datasource.db-kind>
-                        <quarkus.datasource.db-version>${build.database.version}</quarkus.datasource.db-version>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -197,33 +156,8 @@
                         <native.image.path>${project.build.directory}/${project.build.finalName}-runner
                         </native.image.path>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
-                        <quarkus.datasource.db-kind>${build.database}</quarkus.datasource.db-kind>
-                        <quarkus.datasource.db-version>${build.database.version}</quarkus.datasource.db-version>
                     </systemPropertyVariables>
                 </configuration>
-                <!-- failsafe plugin does not seem to be able to pick up dependencies declared in profiles -->
-                <dependencies>
-                    <dependency>
-                        <groupId>io.quarkus</groupId>
-                        <artifactId>quarkus-jdbc-h2</artifactId>
-                        <version>${quarkus.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>io.quarkus</groupId>
-                        <artifactId>quarkus-jdbc-mysql</artifactId>
-                        <version>${quarkus.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>io.quarkus</groupId>
-                        <artifactId>quarkus-jdbc-mariadb</artifactId>
-                        <version>${quarkus.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>io.quarkus</groupId>
-                        <artifactId>quarkus-jdbc-postgresql</artifactId>
-                        <version>${quarkus.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
@@ -384,6 +318,22 @@
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-h2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-jdbc-mariadb</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
 
@@ -524,62 +474,6 @@
             <properties>
                 <quarkus.native.enabled>true</quarkus.native.enabled>
             </properties>
-        </profile>
-
-        <profile>
-            <id>h2</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <properties>
-                <build.database>h2</build.database>
-                <build.database.version>2.1.214</build.database.version>
-            </properties>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-jdbc-h2</artifactId>
-                </dependency>
-            </dependencies>
-        </profile>
-        <profile>
-            <id>mysql</id>
-            <properties>
-                <build.database>mysql</build.database>
-                <build.database.version>8.0</build.database.version>
-            </properties>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-jdbc-mysql</artifactId>
-                </dependency>
-            </dependencies>
-        </profile>
-        <profile>
-            <id>mariadb</id>
-            <properties>
-                <build.database>mariadb</build.database>
-                <build.database.version>10.6</build.database.version>
-            </properties>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-jdbc-mariadb</artifactId>
-                </dependency>
-            </dependencies>
-        </profile>
-        <profile>
-            <id>postgresql</id>
-            <properties>
-                <build.database>postgresql</build.database>
-                <build.database.version>15.0</build.database.version>
-            </properties>
-            <dependencies>
-                <dependency>
-                    <groupId>io.quarkus</groupId>
-                    <artifactId>quarkus-jdbc-postgresql</artifactId>
-                </dependency>
-            </dependencies>
         </profile>
     </profiles>
 </project>

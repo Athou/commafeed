@@ -1,5 +1,26 @@
 # Changelog
 
+## [8.0.0]
+
+- **Breaking change**: CommaFeed is now distributed as a single package that supports all databases (H2, PostgreSQL, MySQL
+  and MariaDB), instead of one package per database
+    - Docker images are now tagged `latest`, `latest-jvm`, `<version>`, `<version>-jvm`, `master` and `master-jvm`. The
+      `-<database>` tags (e.g. `latest-postgresql`) are no longer published
+    - Release packages no longer have the database in their name (e.g. `commafeed-8.0.0-jvm.zip`)
+- **Breaking change**: the database configuration has changed. H2 users don't need to change anything. Users of other
+  databases need to rename their connection settings, the database is then selected based on which url is set, e.g. for
+  PostgreSQL:
+    - `quarkus.datasource.jdbc.url` → `quarkus.datasource.postgresql.jdbc.url`
+    - `quarkus.datasource.username` → `quarkus.datasource.postgresql.username`
+    - `quarkus.datasource.password` → `quarkus.datasource.postgresql.password`
+    - replace `postgresql` with `mysql` or `mariadb` for MySQL or MariaDB
+    - Docker users configuring CommaFeed with environment variables need to rename them the same way, e.g.
+      `QUARKUS_DATASOURCE_JDBC_URL` → `QUARKUS_DATASOURCE_POSTGRESQL_JDBC_URL` (same for `USERNAME` and `PASSWORD`,
+      and replace `POSTGRESQL` with `MYSQL` or `MARIADB` for MySQL or MariaDB)
+    - H2 users who customized the database location or credentials need to rename `quarkus.datasource.jdbc.url`,
+      `quarkus.datasource.username` and `quarkus.datasource.password` to `quarkus.datasource.h2.jdbc.url`,
+      `quarkus.datasource.h2.username` and `quarkus.datasource.h2.password`
+
 ## [7.7.1]
 
 - Fix the database migration failing on MySQL/MariaDB when tables use the MyISAM storage engine. All tables are now

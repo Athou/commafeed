@@ -1,5 +1,15 @@
 # Changelog
 
+## [7.7.0]
+
+- Favicons are now stored in the database instead of being fetched on every request. They are refreshed after
+  `commafeed.favicon.expiration` (default: 30 days), and failed lookups are retried after
+  `commafeed.favicon.retry-interval` (default: 1 day). The stored favicons keep being served if they can't be fetched again
+- Use a pointer cursor on interactive elements
+- Security: Reject whitespace-only passwords during registration, password reset and initial setup (GHSA-fjp9-qr54-vcc7)
+- Security: Remove doctype declarations that are split by another doctype declaration when parsing feeds (GHSA-868f-pxjj-ffvq)
+- Security: reject non-http(s) URLs when subscribing to a feed (GHSA-4r9c-gw6f-6499)
+
 ## [7.6.2]
 
 - Fix logout for OIDC providers without a logout endpoint (#2424)

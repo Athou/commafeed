@@ -1,5 +1,10 @@
 # Changelog
 
+## [7.7.2]
+
+- Security: prevent stored XSS through SVG favicons. Favicons are now served with headers that prevent them from running
+  scripts when opened directly or embedded in a feed entry, and only image content types are accepted when fetching them (GHSA-f7xw-xxf7-mjhg)
+
 ## [7.7.1]
 
 - Fix the database migration failing on MySQL/MariaDB when tables use the MyISAM storage engine. All tables are now

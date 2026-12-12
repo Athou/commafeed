@@ -320,6 +320,10 @@ class FeedIT extends BaseIT {
                 io.restassured.response.Response response = fetchFavicon(subscriptionId);
                 Assertions.assertArrayEquals(getFavicon(), response.asByteArray());
                 Assertions.assertEquals("image/png", response.contentType());
+                Assertions.assertEquals(
+                        "nosniff", response.header(com.google.common.net.HttpHeaders.X_CONTENT_TYPE_OPTIONS));
+                Assertions.assertTrue(
+                        response.header(com.google.common.net.HttpHeaders.CONTENT_SECURITY_POLICY).contains("sandbox"));
                 assertMaxAge(response, EXPIRATION_SECONDS);
             }
 

@@ -148,6 +148,38 @@ class FeedFaviconServiceTest {
     }
 
     @Test
+    void testFallsBackToNextFetcherWhenFirstReturnsTextXmlContentType() {
+        Favicon xmlFavicon = new Favicon(new byte[1000], "text/xml");
+        Favicon validFavicon = new Favicon(new byte[1000], "image/png");
+
+        Mockito.when(fetcher1.fetch(feed)).thenReturn(xmlFavicon);
+        Mockito.when(fetcher2.fetch(feed)).thenReturn(validFavicon);
+
+        Assertions.assertEquals(validFavicon, service.getFavicon(feed).favicon());
+    }
+
+    @Test
+    void testFallsBackToNextFetcherWhenFirstReturnsXhtmlContentType() {
+        Favicon xhtmlFavicon = new Favicon(new byte[1000], "application/xhtml+xml");
+        Favicon validFavicon = new Favicon(new byte[1000], "image/png");
+
+        Mockito.when(fetcher1.fetch(feed)).thenReturn(xhtmlFavicon);
+        Mockito.when(fetcher2.fetch(feed)).thenReturn(validFavicon);
+
+        Assertions.assertEquals(validFavicon, service.getFavicon(feed).favicon());
+    }
+
+    @Test
+    void testAcceptsOctetStreamContentType() {
+        Favicon octetStreamFavicon = new Favicon(new byte[1000], "application/octet-stream");
+
+        Mockito.when(fetcher1.fetch(feed)).thenReturn(octetStreamFavicon);
+
+        Assertions.assertEquals(octetStreamFavicon, service.getFavicon(feed).favicon());
+        Mockito.verifyNoInteractions(fetcher2);
+    }
+
+    @Test
     void testReturnsDefaultFaviconWhenNoFetchersRegistered() throws IOException {
         FaviconResult result = newService(List.of()).getFavicon(feed);
 

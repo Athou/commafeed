@@ -35,8 +35,9 @@ import java.util.concurrent.locks.Lock;
 @Slf4j
 public class FeedFaviconService {
 
-    private static final Set<MediaType> ICON_MIMETYPE_BLACKLIST =
-            Set.of(MediaType.APPLICATION_XML_TYPE, MediaType.TEXT_HTML_TYPE);
+    // only accept image types, and octet-stream because some servers use it for .ico files
+    private static final Set<MediaType> ICON_MIMETYPE_WHITELIST =
+            Set.of(new MediaType("image", MediaType.MEDIA_TYPE_WILDCARD), MediaType.APPLICATION_OCTET_STREAM_TYPE);
     private static final long MIN_ICON_LENGTH = 100;
     private static final long MAX_ICON_LENGTH = 100000;
     private static final int STORED_FAVICONS_BATCH_SIZE = 500;
@@ -191,8 +192,8 @@ public class FeedFaviconService {
             return false;
         }
 
-        if (ICON_MIMETYPE_BLACKLIST.stream().anyMatch(bl -> bl.isCompatible(favicon.mediaType()))) {
-            log.debug("Content-Type {} is blacklisted", favicon.mediaType());
+        if (ICON_MIMETYPE_WHITELIST.stream().noneMatch(wl -> wl.isCompatible(favicon.mediaType()))) {
+            log.debug("Content-Type {} is not allowed", favicon.mediaType());
             return false;
         }
 

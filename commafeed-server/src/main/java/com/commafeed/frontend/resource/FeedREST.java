@@ -40,6 +40,7 @@ import com.commafeed.security.AuthenticationContext;
 import com.commafeed.security.Roles;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Throwables;
+import com.google.common.net.HttpHeaders;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.feed.synd.SyndFeedImpl;
 import com.rometools.rome.io.FeedException;
@@ -379,7 +380,13 @@ public class FeedREST {
         CacheControl cacheControl = new CacheControl();
         cacheControl.setNoTransform(false);
         cacheControl.setMaxAge((int) Math.max(0, Duration.between(Instant.now(), result.expiresAt()).toSeconds()));
-        return Response.ok(icon.icon(), icon.mediaType()).cacheControl(cacheControl).build();
+        return Response.ok(icon.icon(), icon.mediaType())
+                .cacheControl(cacheControl)
+                // favicons are remote content and may be active documents (e.g. SVG with scripts), make sure they can
+                // never run in our origin if loaded as a document (direct navigation or iframe)
+                .header(HttpHeaders.X_CONTENT_TYPE_OPTIONS, "nosniff")
+                .header(HttpHeaders.CONTENT_SECURITY_POLICY, "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+                .build();
     }
 
     @POST

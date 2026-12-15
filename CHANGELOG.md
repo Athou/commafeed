@@ -3,7 +3,8 @@
 ## [8.0.0]
 
 - CommaFeed is now distributed as a single package that supports all databases (H2, PostgreSQL, MySQL
-  and MariaDB), instead of one package per database
+  and MariaDB), instead of one package per database. This reduces the number of shipped artifacts from 16 to 4, which
+  makes choosing a package simpler and lets you switch databases without changing packages.
     - Docker images are now tagged `latest`, `latest-jvm`, `<version>`, `<version>-jvm`, `master` and `master-jvm`. The
       `-<database>` tags (e.g. `latest-postgresql`) are no longer published
     - Release packages no longer have the database in their name (e.g. `commafeed-8.0.0-jvm.zip`)

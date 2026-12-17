@@ -100,7 +100,7 @@ jobs:
           path: commafeed-server/target/commafeed-*-runner*
 
       - name: Upload pages
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: matrix.os == 'ubuntu-24.04' # we only need to upload the pages once
         with:
           path: target/pages

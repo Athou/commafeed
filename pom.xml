@@ -38,6 +38,23 @@
 					</compilerArgs>
 				</configuration>
 			</plugin>
+			<plugin>
+				<!-- fail the build when a resolved dependency version differs from the one managed by a parent or an imported bom -->
+				<groupId>org.basepom.maven</groupId>
+				<artifactId>dependency-management-maven-plugin</artifactId>
+				<version>1.0.3</version>
+				<executions>
+					<execution>
+						<phase>validate</phase>
+						<goals>
+							<goal>analyze</goal>
+						</goals>
+						<configuration>
+							<fail>true</fail>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 

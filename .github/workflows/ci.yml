@@ -60,7 +60,8 @@ jobs:
 
       # Build & Test
       - name: Build with Maven
-        run: mvn --batch-mode --no-transfer-progress install -Pnative
+        run: ./mvnw --batch-mode --no-transfer-progress install -Pnative
+        shell: bash
 
       # Build pages
       - name: Create pages directory structure
@@ -126,7 +127,7 @@ jobs:
       - name: Test with Maven
         run: |
           export QUARKUS_DATASOURCE_${DATABASE^^}_ACTIVE=true
-          mvn --batch-mode --no-transfer-progress verify
+          ./mvnw --batch-mode --no-transfer-progress verify
         env:
           DATABASE: ${{ matrix.database }}
 

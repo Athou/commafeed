@@ -2,11 +2,13 @@ import { flushSync } from "react-dom"
 import { createAppAsyncThunk } from "@/app/async-thunk"
 import { client } from "@/app/client"
 import { Constants } from "@/app/constants"
+import { type PublicationDates, publicationDateRequest } from "@/app/entries/publication-dates"
 import {
     type EntrySource,
     type EntrySourceType,
     entriesSlice,
     setMarkAllAsReadConfirmationDialogOpen,
+    setPublicationDates,
     setSearch,
 } from "@/app/entries/slice"
 import type { RootState } from "@/app/store"
@@ -27,7 +29,10 @@ export const loadEntries = createAppAsyncThunk(
         },
         thunkApi
     ) => {
-        if (arg.clearSearch) thunkApi.dispatch(setSearch(""))
+        if (arg.clearSearch) {
+            thunkApi.dispatch(setSearch(""))
+            thunkApi.dispatch(setPublicationDates({ from: "", to: "" }))
+        }
 
         const state = thunkApi.getState()
         const endpoint = getEndpoint(arg.source.type)
@@ -58,7 +63,17 @@ const buildGetEntriesPaginatedRequest = (state: RootState, source: EntrySource, 
     limit: 50,
     tag: source.type === "tag" ? source.id : undefined,
     keywords: state.entries.search,
+    ...publicationDateRequest(state.entries.publicationDates),
 })
+
+export const filterEntries = createAppAsyncThunk(
+    "entries/filter",
+    (arg: PublicationDates & { search: string }, thunkApi) => {
+        thunkApi.dispatch(setSearch(arg.search))
+        thunkApi.dispatch(setPublicationDates({ from: arg.from, to: arg.to }))
+        return thunkApi.dispatch(loadEntries({ source: thunkApi.getState().entries.source, clearSearch: false }))
+    }
+)
 
 export const reloadEntries = createAppAsyncThunk("entries/reload", (_, thunkApi) => {
     const state = thunkApi.getState()
@@ -165,6 +180,7 @@ export const markAllAsReadWithConfirmationIfRequired = createAppAsyncThunk(
                         olderThan: Date.now(),
                         insertedBefore: entriesTimestamp,
                         keywords: search,
+                        ...publicationDateRequest(state.entries.publicationDates),
                     },
                 })
             )

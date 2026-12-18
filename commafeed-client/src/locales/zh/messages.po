@@ -104,6 +104,10 @@ msgstr "API 令牌"
 msgid "App token"
 msgstr "应用令牌"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr "应用"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "您确定要删除类别 <0>{categoryName}</0> 吗？"
@@ -197,6 +201,14 @@ msgstr "如果您有 API 密钥，更改密码将生成新的 API 密钥"
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "检查信息流是否正常工作"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr "清除搜索"
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "编辑用户"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "已启用"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr "结束日期不能早于开始日期"
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "在移动端，显示屏幕底部的操作按钮"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "仅适用于紧凑、宽松和详细模式"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr "仅将所选发布时间范围内的文章标为已读。"
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "哎呀！"
@@ -833,6 +853,14 @@ msgstr "主颜色"
 msgid "Profile"
 msgstr "配置文件"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr "开始日期（发布时间）"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr "结束日期（包含当天）"
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "推送通知服务"
@@ -916,7 +944,7 @@ msgstr "在条目之间导航时平滑滚动"
 msgid "Scrolling"
 msgstr "滚动"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "搜索"

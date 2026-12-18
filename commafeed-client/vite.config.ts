@@ -10,8 +10,7 @@ export default defineConfig(() => ({
         lingui({ macroTransform: true }),
         babel({ presets: [reactCompilerPreset()] }),
         checker({
-            // temporary disabled until TypeScript 7 exposes a stable api
-            // typescript: true,
+            typescript: true,
             biome: {
                 command: "check",
                 flags: "--error-on-warnings",

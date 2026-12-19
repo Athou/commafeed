@@ -8,7 +8,10 @@ Start CommaFeed with a H2 embedded database. The app will be accessible on http:
 
 ### docker
 
-`docker run --name commafeed --detach --publish 8082:8082 --restart unless-stopped --volume /path/to/commafeed/data:/commafeed/data --memory 256M athou/commafeed:latest`
+```
+docker network create --ipv6 commafeed
+docker run --name commafeed --detach --publish 8082:8082 --restart unless-stopped --network commafeed --volume /path/to/commafeed/data:/commafeed/data --memory 256M athou/commafeed:latest
+```
 
 ### docker-compose
 
@@ -25,6 +28,10 @@ services:
           memory: 256M
     ports:
       - 8082:8082
+
+networks:
+  default:
+    enable_ipv6: true
 ```
 
 ## Advanced
@@ -57,6 +64,10 @@ services:
       POSTGRES_DB: commafeed
     volumes:
       - ./data:/var/lib/postgresql
+
+networks:
+  default:
+    enable_ipv6: true
 ```
 
 CommaFeed also supports MySQL and MariaDB, replace `POSTGRESQL` with `MYSQL` or `MARIADB` in the environment variables
@@ -66,6 +77,11 @@ above and use the corresponding url:
   `QUARKUS_DATASOURCE_MYSQL_JDBC_URL=jdbc:mysql://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
 - MariaDB:
   `QUARKUS_DATASOURCE_MARIADB_JDBC_URL=jdbc:mariadb://localhost/commafeed?autoReconnect=true&failOverReadOnly=false&maxReconnects=20&rewriteBatchedStatements=true&timezone=UTC`
+
+### IPv6
+
+Docker networks don't have IPv6 connectivity by default. The examples above enable it so that CommaFeed can fetch
+feeds from servers that are reachable over IPv6. This requires Docker Engine 27 or later.
 
 ## Configuration
 

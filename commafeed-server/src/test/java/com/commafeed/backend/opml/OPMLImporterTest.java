@@ -34,20 +34,25 @@ class OPMLImporterTest {
     private final FeedSubscriptionDAO feedSubscriptionDAO = Mockito.mock(FeedSubscriptionDAO.class);
     private final CommaFeedConfiguration config =
             Mockito.mock(CommaFeedConfiguration.class, Mockito.RETURNS_DEEP_STUBS);
-    private final FeedEntryFilteringService feedEntryFilteringService = new FeedEntryFilteringService(config);
-    private final OPMLImporter importer =
-            new OPMLImporter(
-                    xmlCleaner,
-                    feedCategoryDAO,
-                    feedSubscriptionDAO,
-                    feedSubscriptionService,
-                    feedEntryFilteringService);
     private final User user = new User();
+
+    private OPMLImporter importer;
 
     @BeforeEach
     void init() {
         Mockito.when(xmlCleaner.clean(Mockito.anyString())).thenAnswer(invocation -> invocation.getArgument(0));
-        Mockito.when(config.feedRefresh().filteringExpressionEvaluationTimeout()).thenReturn(Duration.ofSeconds(30));
+        Mockito.when(config.feedRefresh().filteringExpressions().evaluationTimeout())
+                .thenReturn(Duration.ofSeconds(30));
+        Mockito.when(config.feedRefresh().filteringExpressions().maxRegexProgramSize()).thenReturn(10_000);
+
+        FeedEntryFilteringService feedEntryFilteringService = new FeedEntryFilteringService(config);
+        importer =
+                new OPMLImporter(
+                        xmlCleaner,
+                        feedCategoryDAO,
+                        feedSubscriptionDAO,
+                        feedSubscriptionService,
+                        feedEntryFilteringService);
     }
 
     @Test

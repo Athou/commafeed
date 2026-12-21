@@ -4,7 +4,9 @@ import com.commafeed.CommaFeedConfiguration;
 import com.commafeed.backend.model.FeedEntry;
 import com.commafeed.backend.model.FeedEntryContent;
 
+import dev.cel.checker.CelStandardDeclarations;
 import dev.cel.common.CelAbstractSyntaxTree;
+import dev.cel.common.CelOptions;
 import dev.cel.common.CelValidationException;
 import dev.cel.common.types.SimpleType;
 import dev.cel.compiler.CelCompiler;
@@ -12,16 +14,18 @@ import dev.cel.compiler.CelCompilerFactory;
 import dev.cel.runtime.CelEvaluationException;
 import dev.cel.runtime.CelRuntime;
 import dev.cel.runtime.CelRuntimeFactory;
+import dev.cel.runtime.CelStandardFunctions;
 
 import jakarta.inject.Singleton;
-
-import lombok.RequiredArgsConstructor;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,29 +33,71 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-@RequiredArgsConstructor
 @Singleton
 public class FeedEntryFilteringService {
 
-    private static final CelCompiler CEL_COMPILER =
-            CelCompilerFactory.standardCelCompilerBuilder()
-                    .addVar("title", SimpleType.STRING)
-                    .addVar("titleLower", SimpleType.STRING)
-                    .addVar("author", SimpleType.STRING)
-                    .addVar("authorLower", SimpleType.STRING)
-                    .addVar("content", SimpleType.STRING)
-                    .addVar("contentLower", SimpleType.STRING)
-                    .addVar("url", SimpleType.STRING)
-                    .addVar("urlLower", SimpleType.STRING)
-                    .addVar("categories", SimpleType.STRING)
-                    .addVar("categoriesLower", SimpleType.STRING)
-                    .build();
-    private static final CelRuntime CEL_RUNTIME = CelRuntimeFactory.plannerRuntimeBuilder().build();
+    static final Set<CelStandardDeclarations.StandardFunction> ALLOWED_DECLARATIONS =
+            EnumSet.of(
+                    CelStandardDeclarations.StandardFunction.LOGICAL_AND,
+                    CelStandardDeclarations.StandardFunction.LOGICAL_OR,
+                    CelStandardDeclarations.StandardFunction.LOGICAL_NOT,
+                    CelStandardDeclarations.StandardFunction.EQUALS,
+                    CelStandardDeclarations.StandardFunction.NOT_EQUALS,
+                    CelStandardDeclarations.StandardFunction.CONTAINS,
+                    CelStandardDeclarations.StandardFunction.STARTS_WITH,
+                    CelStandardDeclarations.StandardFunction.ENDS_WITH,
+                    CelStandardDeclarations.StandardFunction.MATCHES);
+
+    // && and || are evaluated natively by the runtime and have no runtime function entry
+    static final Set<CelStandardFunctions.StandardFunction> ALLOWED_RUNTIME_FUNCTIONS =
+            EnumSet.of(
+                    CelStandardFunctions.StandardFunction.LOGICAL_NOT,
+                    CelStandardFunctions.StandardFunction.EQUALS,
+                    CelStandardFunctions.StandardFunction.NOT_EQUALS,
+                    CelStandardFunctions.StandardFunction.CONTAINS,
+                    CelStandardFunctions.StandardFunction.STARTS_WITH,
+                    CelStandardFunctions.StandardFunction.ENDS_WITH,
+                    CelStandardFunctions.StandardFunction.MATCHES);
 
     private static final FeedEntry TEST_ENTRY = initTestEntry();
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final CommaFeedConfiguration config;
+    private final CelCompiler celCompiler;
+    private final CelRuntime celRuntime;
+
+    public FeedEntryFilteringService(CommaFeedConfiguration config) {
+        this.config = config;
+
+        CelOptions celOptions =
+                CelOptions.current()
+                        .enableComprehension(false)
+                        .maxRegexProgramSize(config.feedRefresh().filteringExpressions().maxRegexProgramSize())
+                        .build();
+        this.celCompiler =
+                CelCompilerFactory.standardCelCompilerBuilder()
+                        .setOptions(celOptions)
+                        .setStandardMacros(List.of())
+                        .setStandardDeclarations(
+                                CelStandardDeclarations.newBuilder().includeFunctions(ALLOWED_DECLARATIONS).build())
+                        .addVar("title", SimpleType.STRING)
+                        .addVar("titleLower", SimpleType.STRING)
+                        .addVar("author", SimpleType.STRING)
+                        .addVar("authorLower", SimpleType.STRING)
+                        .addVar("content", SimpleType.STRING)
+                        .addVar("contentLower", SimpleType.STRING)
+                        .addVar("url", SimpleType.STRING)
+                        .addVar("urlLower", SimpleType.STRING)
+                        .addVar("categories", SimpleType.STRING)
+                        .addVar("categoriesLower", SimpleType.STRING)
+                        .build();
+        this.celRuntime =
+                CelRuntimeFactory.plannerRuntimeBuilder()
+                        .setOptions(celOptions)
+                        .setStandardFunctions(
+                                CelStandardFunctions.newBuilder().includeFunctions(ALLOWED_RUNTIME_FUNCTIONS).build())
+                        .build();
+    }
 
     private static FeedEntry initTestEntry() {
         FeedEntry entry = new FeedEntry();
@@ -103,7 +149,7 @@ public class FeedEntryFilteringService {
         try {
             result =
                     future.get(
-                            config.feedRefresh().filteringExpressionEvaluationTimeout().toMillis(),
+                            config.feedRefresh().filteringExpressions().evaluationTimeout().toMillis(),
                             TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -111,6 +157,7 @@ public class FeedEntryFilteringService {
         } catch (ExecutionException e) {
             throw new FeedEntryFilterException("Exception while evaluating expression " + filter, e);
         } catch (TimeoutException e) {
+            future.cancel(true);
             throw new FeedEntryFilterException("Took too long evaluating expression " + filter, e);
         }
 
@@ -119,8 +166,8 @@ public class FeedEntryFilteringService {
 
     private Object evaluateCelExpression(String expression, Map<String, Object> data)
             throws CelValidationException, CelEvaluationException {
-        CelAbstractSyntaxTree ast = CEL_COMPILER.compile(expression).getAst();
-        CelRuntime.Program program = CEL_RUNTIME.createProgram(ast);
+        CelAbstractSyntaxTree ast = celCompiler.compile(expression).getAst();
+        CelRuntime.Program program = celRuntime.createProgram(ast);
         return program.eval(data);
     }
 

@@ -217,12 +217,9 @@ public interface CommaFeedConfiguration {
         @WithDefault("0")
         Duration userInactivityPeriod();
 
-        /**
-         * Duration after which the evaluation of a filtering expresion to mark an entry as read is considered to have
-         * timed out.
-         */
-        @WithDefault("500ms")
-        Duration filteringExpressionEvaluationTimeout();
+        /** Filtering expressions settings. */
+        @ConfigDocSection
+        FilteringExpressions filteringExpressions();
 
         /**
          * Duration after which the "Fetch all my feeds now" action is available again after use to avoid spamming
@@ -230,6 +227,23 @@ public interface CommaFeedConfiguration {
          */
         @WithDefault("0")
         Duration forceRefreshCooldownDuration();
+    }
+
+    interface FilteringExpressions {
+        /**
+         * Duration after which the evaluation of a filtering expression to mark an entry as read is considered to have
+         * timed out.
+         */
+        @WithDefault("500ms")
+        Duration evaluationTimeout();
+
+        /**
+         * Maximum program size of regular expressions used in filtering expressions. Regular expressions exceeding this
+         * size will be rejected.
+         */
+        @Positive
+        @WithDefault("10000")
+        int maxRegexProgramSize();
     }
 
     interface Favicon {

@@ -9,6 +9,7 @@ import type { Entry } from "@/app/types"
 export function Star(
     props: Readonly<{
         entry: Entry
+        tabIndex?: number
     }>
 ) {
     const dispatch = useAppDispatch()
@@ -28,7 +29,7 @@ export function Star(
             label={props.entry.starred ? <Trans>Unstar</Trans> : <Trans>Star</Trans>}
             openDelay={Constants.tooltip.delay}
         >
-            <ActionIcon variant="transparent" onClick={onClick}>
+            <ActionIcon variant="transparent" onClick={onClick} tabIndex={props.tabIndex}>
                 {props.entry.starred ? <TbStarFilled size={18} /> : <TbStar size={18} />}
             </ActionIcon>
         </Tooltip>

@@ -22,6 +22,7 @@ interface ActionButtonProps {
     onClick?: MouseEventHandler
     variant?: ActionIconVariant & ButtonVariant
     mode?: Mode
+    href?: string
 }
 
 /**
@@ -37,12 +38,16 @@ export const ActionButton = forwardRef<HTMLDivElement, ActionButtonProps>((props
 
     const mode: Mode = props.mode ?? "auto"
     const iconOnly = mode === "mobile" || (mode === "auto" && mobile)
+    const linkProps = props.href
+        ? ({ component: "a", href: props.href, target: "_blank", rel: "noreferrer" } as const)
+        : ({ component: "button" } as const)
 
     return (
         <Box ref={ref} className="cf-action-button">
             {iconOnly && (
                 <Tooltip label={label} openDelay={Constants.tooltip.delay}>
                     <ActionIcon
+                        {...linkProps}
                         color={theme.primaryColor}
                         variant={variant}
                         className={props.className}
@@ -55,6 +60,7 @@ export const ActionButton = forwardRef<HTMLDivElement, ActionButtonProps>((props
             )}
             {!iconOnly && (
                 <Button
+                    {...linkProps}
                     variant={variant}
                     size="xs"
                     className={props.className}

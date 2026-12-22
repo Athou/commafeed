@@ -34,12 +34,12 @@ export function FeedEntryHeader(props: Readonly<FeedEntryHeaderProps>) {
                 <Flex align="flex-start" className={classes.main}>
                     {props.showStarIcon && (
                         <Box ml={-5}>
-                            <Star entry={props.entry} />
+                            <Star entry={props.entry} tabIndex={-1} />
                         </Box>
                     )}
                     <FeedEntryTitle entry={props.entry} />
                 </Flex>
-                {props.showExternalLinkIcon && <OpenExternalLink entry={props.entry} />}
+                {props.showExternalLinkIcon && <OpenExternalLink entry={props.entry} tabIndex={-1} />}
             </Flex>
             <Flex align="center" className="cf-header-subtitle">
                 <FeedFavicon url={props.entry.iconUrl} />

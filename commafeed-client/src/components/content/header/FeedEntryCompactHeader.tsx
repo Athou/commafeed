@@ -49,7 +49,7 @@ export function FeedEntryCompactHeader(props: Readonly<FeedEntryHeaderProps>) {
     })
     return (
         <Box className={classes.wrapper}>
-            {props.showStarIcon && <Star entry={props.entry} />}
+            {props.showStarIcon && <Star entry={props.entry} tabIndex={-1} />}
             <Box>
                 <FeedFavicon url={props.entry.iconUrl} />
             </Box>
@@ -66,7 +66,7 @@ export function FeedEntryCompactHeader(props: Readonly<FeedEntryHeaderProps>) {
                     <RelativeDate date={props.entry.date} />
                 </Box>
             </OnDesktop>
-            {props.showExternalLinkIcon && <OpenExternalLink entry={props.entry} />}
+            {props.showExternalLinkIcon && <OpenExternalLink entry={props.entry} tabIndex={-1} />}
         </Box>
     )
 }

@@ -103,9 +103,7 @@ export function FeedEntryFooter(props: Readonly<FeedEntryFooterProps>) {
                     </Popover>
                 )}
 
-                <a href={props.entry.url} target="_blank" rel="noreferrer">
-                    <ActionButton icon={<TbExternalLink size={18} />} label={msg`Open link`} />
-                </a>
+                <ActionButton icon={<TbExternalLink size={18} />} label={msg`Open link`} href={props.entry.url} />
             </Group>
 
             <ActionButton

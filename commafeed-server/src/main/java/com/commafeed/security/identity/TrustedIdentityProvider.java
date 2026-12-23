@@ -41,29 +41,30 @@ public class TrustedIdentityProvider implements IdentityProvider<TrustedAuthenti
     @Override
     public Uni<SecurityIdentity> authenticate(
             TrustedAuthenticationRequest request, AuthenticationRequestContext context) {
-        return context.runBlocking(() -> {
-            SessionPrincipal principal = SessionPrincipal.parse(request.getPrincipal());
-            User user = unitOfWork.call(() -> userDAO.findById(principal.userId()));
-            if (user == null) {
-                throw new AuthenticationFailedException("user not found");
-            }
-            if (user.isDisabled()) {
-                throw new AuthenticationFailedException("user disabled");
-            }
-            if (user.getSessionVersion() != principal.sessionVersion()) {
-                throw new AuthenticationFailedException("session invalidated");
-            }
+        return context.runBlocking(() -> unitOfWork.call(() -> authenticate(request)));
+    }
 
-            // execute post login activities manually because we didn't call login() since
-            // we received
-            // a trusted authentication request
-            unitOfWork.run(() -> postLoginActivities.executeFor(user));
+    private SecurityIdentity authenticate(TrustedAuthenticationRequest request) {
+        SessionPrincipal principal = SessionPrincipal.parse(request.getPrincipal());
+        User user = userDAO.findById(principal.userId());
+        if (user == null) {
+            throw new AuthenticationFailedException("user not found");
+        }
+        if (user.isDisabled()) {
+            throw new AuthenticationFailedException("user disabled");
+        }
+        if (user.getSessionVersion() != principal.sessionVersion()) {
+            throw new AuthenticationFailedException("session invalidated");
+        }
 
-            Set<Role> roles = unitOfWork.call(() -> userService.getRoles(user));
-            return QuarkusSecurityIdentity.builder()
-                    .setPrincipal(new QuarkusPrincipal(principal.toName()))
-                    .addRoles(roles.stream().map(Enum::name).collect(Collectors.toSet()))
-                    .build();
-        });
+        // execute post login activities manually because we didn't call login() since we received a trusted
+        // authentication request
+        postLoginActivities.executeFor(user);
+
+        Set<Role> roles = userService.getRoles(user);
+        return QuarkusSecurityIdentity.builder()
+                .setPrincipal(new QuarkusPrincipal(principal.toName()))
+                .addRoles(roles.stream().map(Enum::name).collect(Collectors.toSet()))
+                .build();
     }
 }

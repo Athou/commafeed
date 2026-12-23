@@ -31,7 +31,7 @@ public class TextDirectionDetector {
             }
 
             // skip numbers
-            if (NumberUtils.isCreatable(token)) {
+            if (NumberUtils.isDigits(token)) {
                 continue;
             }
 

@@ -22,6 +22,7 @@ export function TreeSearch(props: Readonly<TreeSearchProps>) {
         .map(f => ({
             id: `${f.id}`,
             label: f.name,
+            keywords: [f.feedUrl],
             leftSection: <FeedFavicon url={f.iconUrl} />,
             onClick: async () => await dispatch(redirectToFeed(f.id)),
         }))

@@ -39,6 +39,10 @@ public class XMLCleaner {
             return null;
         }
 
+        if (xml.codePoints().allMatch(Verifier::isXMLCharacter)) {
+            return xml;
+        }
+
         return xml.codePoints()
                 .filter(Verifier::isXMLCharacter)
                 .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
@@ -51,8 +55,11 @@ public class XMLCleaner {
             return null;
         }
 
-        // Create a buffer sufficiently large that re-allocations are minimized.
-        StringBuilder sb = new StringBuilder(source.length() << 1);
+        if (source.indexOf('&') < 0) {
+            return source;
+        }
+
+        StringBuilder sb = new StringBuilder(source.length());
 
         Collection<Emit> emits = trie.parseText(source);
 
@@ -66,7 +73,7 @@ public class XMLCleaner {
         }
 
         // Add the remainder of the string (contains no more matches).
-        sb.append(source.substring(prevIndex));
+        sb.append(source, prevIndex, source.length());
 
         return sb.toString();
     }
@@ -88,7 +95,8 @@ public class XMLCleaner {
                 doctypeStart = -1;
             } else {
                 sb.append(c);
-                if (doctypeStart < 0 && Strings.CI.endsWith(sb, DOCTYPE)) {
+                // "<!DOCTYPE" can only be completed by its last character
+                if (doctypeStart < 0 && (c == 'E' || c == 'e') && Strings.CI.endsWith(sb, DOCTYPE)) {
                     doctypeStart = sb.length() - DOCTYPE.length();
                 }
             }

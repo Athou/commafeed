@@ -118,6 +118,12 @@ class XMLCleanerTest {
             String xml = "\u0000\u0001\u0002";
             Assertions.assertEquals("", xmlCleaner.removeInvalidXmlCharacters(xml));
         }
+
+        @Test
+        void returnsSameStringWhenNoInvalidCharacters() {
+            String xml = "<feed>café 中文 🎮</feed>";
+            Assertions.assertSame(xml, xmlCleaner.removeInvalidXmlCharacters(xml));
+        }
     }
 
     @Nested
@@ -187,6 +193,12 @@ class XMLCleanerTest {
         void handlesEntityAtEndOfString() {
             String source = "test&amp;";
             Assertions.assertEquals("test&#38;", xmlCleaner.replaceHtmlEntitiesWithNumericEntities(source));
+        }
+
+        @Test
+        void returnsSameStringWhenNoAmpersand() {
+            String source = "<feed>regular content</feed>";
+            Assertions.assertSame(source, xmlCleaner.replaceHtmlEntitiesWithNumericEntities(source));
         }
 
         @Test

@@ -15,8 +15,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
 import org.jsoup.select.Elements;
 
+import java.text.Bidi;
 import java.util.Collections;
 import java.util.Date;
 
@@ -32,6 +34,12 @@ public class FeedUtils {
     public static boolean isRTL(String title, String content) {
         String text = StringUtils.isNotBlank(content) ? content : title;
         if (StringUtils.isBlank(text)) {
+            return false;
+        }
+
+        // most content has no right-to-left characters at all, skip parsing the html in that case
+        String unescaped = text.indexOf('&') < 0 ? text : Parser.unescapeEntities(text, false);
+        if (!Bidi.requiresBidi(unescaped.toCharArray(), 0, unescaped.length())) {
             return false;
         }
 

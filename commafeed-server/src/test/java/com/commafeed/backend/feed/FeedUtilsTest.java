@@ -38,4 +38,27 @@ class FeedUtilsTest {
         Assertions.assertEquals("http://example.com/test-entry", syndEntry.getLink());
         Assertions.assertEquals(Date.from(Instant.ofEpochSecond(1)), syndEntry.getPublishedDate());
     }
+
+    @Test
+    void isRTL() {
+        String hebrew = "\u05d0\u05d9\u05df \u05de\u05de\u05e9 \u05de\u05d4 \u05dc\u05e8\u05d0\u05d5\u05ea";
+
+        Assertions.assertFalse(FeedUtils.isRTL("title", "<p>Pure ascii <b>content</b> &amp; entities</p>"));
+        Assertions.assertFalse(FeedUtils.isRTL("title", null));
+        Assertions.assertFalse(FeedUtils.isRTL(null, null));
+        Assertions.assertTrue(FeedUtils.isRTL("title", "<p>" + hebrew + "</p>"));
+        Assertions.assertTrue(FeedUtils.isRTL(hebrew, ""));
+    }
+
+    @Test
+    void isRTLDecodesEntities() {
+        Assertions.assertTrue(FeedUtils.isRTL("title", "<p>&#1488;&#1497;&#1503; &#x5de;&#x5de;&#x5e9;</p>"));
+    }
+
+    @Test
+    void isRTLIgnoresRightToLeftCharactersInMarkup() {
+        Assertions.assertFalse(
+                FeedUtils.isRTL(
+                        "title", "<p><a href=\"https://example.com/\u05d0\u05d9\u05df\">English text only</a></p>"));
+    }
 }

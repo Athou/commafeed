@@ -21,6 +21,21 @@ describe("Content component", () => {
         expect(container.querySelector("iframe")).toHaveAttribute("src", "https://example.com")
     })
 
+    it("lazy loads iframes", () => {
+        const { container } = render(<Content content='<iframe src="https://example.com"></iframe>' />, {
+            wrapper: MantineProvider,
+        })
+        expect(container.querySelector("iframe")).toHaveAttribute("loading", "lazy")
+    })
+
+    it("lazy loads images, keeping them in the layout while loading so that the browser can load them", () => {
+        const { container } = render(<Content content='<img src="https://example.com/image.png" alt="image">' />, {
+            wrapper: MantineProvider,
+        })
+        const img = container.querySelector("img")
+        expect(img).toHaveAttribute("loading", "lazy")
+    })
+
     it("does not render unsupported tags", () => {
         const { container } = render(<Content content='<script>alert("test")</script>' />, { wrapper: MantineProvider })
         expect(container.querySelector("script")).toBeNull()

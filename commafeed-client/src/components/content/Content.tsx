@@ -71,6 +71,9 @@ const transform: TransformCallback = node => {
             />
         )
     }
+    if (node.tagName === "IFRAME") {
+        node.setAttribute("loading", "lazy")
+    }
     return undefined
 }
 

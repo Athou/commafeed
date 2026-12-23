@@ -71,13 +71,18 @@ export function ImageWithPlaceholderWhileLoading({
                 title={title}
                 width={width}
                 height={height}
+                loading="lazy"
                 onLoad={() => setLoading(false)}
                 onError={onError}
-                style={{
-                    ...style,
-                    display: loading ? "none" : (style?.display ?? "initial"),
-                    height: style?.width ? "auto" : style?.height,
-                }}
+                style={
+                    loading
+                        ? { display: "block", width: 0, height: 0, opacity: 0 }
+                        : {
+                              ...style,
+                              display: style?.display ?? "initial",
+                              height: style?.width ? "auto" : style?.height,
+                          }
+                }
             />
         </>
     )

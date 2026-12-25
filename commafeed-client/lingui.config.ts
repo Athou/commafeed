@@ -31,6 +31,7 @@ const config: LinguiConfig = {
         "sv",
         "tr",
         "zh",
+        "zh-TW",
     ],
     catalogs: [
         {

@@ -221,13 +221,14 @@ located [here](https://github.com/Athou/commafeed/tree/master/commafeed-client/s
 To add a new language:
 
 - add the new locale to the `locales` array in:
-    - `commafeed-client/.linguirc`
+    - `commafeed-client/lingui.config.ts`
     - `commafeed-client/src/i18n.ts`
-- run `npm run i18n:extract`
+- run `npm run i18n:extract` from the `commafeed-client` directory
 - add translations to the newly created `commafeed-client/src/locales/[locale]/messages.po` file
 
 The name of the locale should be the
-two-letters [ISO-639-1 language code](http://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).
+two-letters [ISO-639-1 language code](http://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), followed by a region code
+only for regional variants (e.g. `zh-TW`).
 
 ## Local development
 

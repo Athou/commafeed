@@ -152,6 +152,11 @@ export const locales: Locale[] = [
         label: "简体中文",
         dayjsImportFn: async () => await import("dayjs/locale/zh"),
     },
+    {
+        key: "zh-TW",
+        label: "繁體中文",
+        dayjsImportFn: async () => await import("dayjs/locale/zh-tw"),
+    },
 ]
 
 function activateLocale(locale: string) {

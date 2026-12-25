@@ -103,7 +103,7 @@ public class UserSettings extends AbstractModel {
     @Column(nullable = false)
     private ReadingOrder readingOrder;
 
-    @Column(name = "user_lang", length = 4)
+    @Column(name = "user_lang", length = 16)
     private String language;
 
     private boolean showRead;

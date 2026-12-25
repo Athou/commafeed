@@ -157,7 +157,7 @@ class UserIT extends BaseIT {
     @Test
     void saveSettings() {
         Settings settings = RestAssured.given().get("rest/user/settings").then().extract().as(Settings.class);
-        settings.setLanguage("test");
+        settings.setLanguage("zh-TW");
         RestAssured.given()
                 .body(settings)
                 .contentType(ContentType.JSON)
@@ -166,6 +166,6 @@ class UserIT extends BaseIT {
                 .statusCode(200);
 
         Settings updatedSettings = RestAssured.given().get("rest/user/settings").then().extract().as(Settings.class);
-        Assertions.assertEquals("test", updatedSettings.getLanguage());
+        Assertions.assertEquals("zh-TW", updatedSettings.getLanguage());
     }
 }

@@ -47,5 +47,6 @@
 	<include file="changelogs/db.changelog-7.5.xml" />
 	<include file="changelogs/db.changelog-7.6.xml" />
 	<include file="changelogs/db.changelog-7.7.xml" />
+	<include file="changelogs/db.changelog-8.1.xml" />
 
 </databaseChangeLog> 

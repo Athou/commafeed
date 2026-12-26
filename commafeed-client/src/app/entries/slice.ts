@@ -1,5 +1,6 @@
 import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit"
 import { Constants } from "@/app/constants"
+import type { PublicationDates } from "@/app/entries/publication-dates"
 import {
     loadEntries,
     loadMoreEntries,
@@ -41,6 +42,7 @@ interface EntriesState {
     /** identifies the request that owns the loading state */
     currentRequestId?: string
     search?: string
+    publicationDates?: PublicationDates
     scrollingToEntry: boolean
     markAllAsReadConfirmationDialogOpen: boolean
 }
@@ -73,6 +75,9 @@ export const entriesSlice = createSlice({
         },
         setScrollingToEntry: (state, action: PayloadAction<boolean>) => {
             state.scrollingToEntry = action.payload
+        },
+        setPublicationDates: (state, action: PayloadAction<PublicationDates>) => {
+            state.publicationDates = action.payload
         },
         setSearch: (state, action: PayloadAction<string>) => {
             state.search = action.payload
@@ -150,4 +155,4 @@ export const entriesSlice = createSlice({
     },
 })
 
-export const { setSearch, setMarkAllAsReadConfirmationDialogOpen } = entriesSlice.actions
+export const { setPublicationDates, setSearch, setMarkAllAsReadConfirmationDialogOpen } = entriesSlice.actions

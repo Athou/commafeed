@@ -24,6 +24,7 @@ import com.commafeed.frontend.model.request.CategoryModificationRequest;
 import com.commafeed.frontend.model.request.CollapseRequest;
 import com.commafeed.frontend.model.request.IDRequest;
 import com.commafeed.frontend.model.request.MarkRequest;
+import com.commafeed.frontend.model.request.PublicationDateFilter;
 import com.commafeed.security.AuthenticationContext;
 import com.commafeed.security.Roles;
 import com.google.common.base.Preconditions;
@@ -36,6 +37,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -123,15 +125,18 @@ public class CategoryREST {
             @Parameter(description = "ordering") @QueryParam("order") @DefaultValue("desc") ReadingOrder order,
             @Parameter(
                             description =
-                                    "search for keywords in either the title or the content of the entries, separated by spaces")
+                                    "search for keywords in either the title or the content of the entries, separated"
+                                            + " by spaces")
                     @QueryParam("keywords")
                     String keywords,
             @Parameter(description = "comma-separated list of excluded subscription ids")
                     @QueryParam("excludedSubscriptionIds")
                     String excludedSubscriptionIds,
-            @Parameter(description = "keep only entries tagged with this tag") @QueryParam("tag") String tag) {
+            @Parameter(description = "keep only entries tagged with this tag") @QueryParam("tag") String tag,
+            @BeanParam PublicationDateFilter publicationDates) {
 
         Preconditions.checkNotNull(readType);
+        var dates = publicationDates.toRange();
 
         List<FeedEntryKeyword> entryKeywords = FeedEntryKeyword.fromQueryString(StringUtils.trimToNull(keywords));
 
@@ -172,7 +177,8 @@ public class CategoryREST {
                             true,
                             tag,
                             null,
-                            null);
+                            null,
+                            dates);
 
             for (FeedEntryStatus status : list) {
                 entries.getEntries().add(Entry.build(status, config.imageProxyEnabled()));
@@ -181,7 +187,8 @@ public class CategoryREST {
         } else if (STARRED.equals(id)) {
             entries.setName("Starred");
             List<FeedEntryStatus> starred =
-                    feedEntryStatusDAO.findStarred(user, entryKeywords, newerThanDate, offset, limit + 1, order, true);
+                    feedEntryStatusDAO.findStarred(
+                            user, entryKeywords, newerThanDate, offset, limit + 1, order, true, dates);
             for (FeedEntryStatus status : starred) {
                 entries.getEntries().add(Entry.build(status, config.imageProxyEnabled()));
             }
@@ -204,7 +211,8 @@ public class CategoryREST {
                                 true,
                                 tag,
                                 null,
-                                null);
+                                null,
+                                dates);
 
                 for (FeedEntryStatus status : list) {
                     entries.getEntries().add(Entry.build(status, config.imageProxyEnabled()));
@@ -247,17 +255,28 @@ public class CategoryREST {
             @Parameter(description = "date ordering") @QueryParam("order") @DefaultValue("desc") ReadingOrder order,
             @Parameter(
                             description =
-                                    "search for keywords in either the title or the content of the entries, separated by spaces")
+                                    "search for keywords in either the title or the content of the entries, separated"
+                                            + " by spaces")
                     @QueryParam("keywords")
                     String keywords,
             @Parameter(description = "comma-separated list of excluded subscription ids")
                     @QueryParam("excludedSubscriptionIds")
                     String excludedSubscriptionIds,
-            @Parameter(description = "keep only entries tagged with this tag") @QueryParam("tag") String tag) {
+            @Parameter(description = "keep only entries tagged with this tag") @QueryParam("tag") String tag,
+            @BeanParam PublicationDateFilter publicationDates) {
 
         Response response =
                 getCategoryEntries(
-                        id, readType, newerThan, offset, limit, order, keywords, excludedSubscriptionIds, tag);
+                        id,
+                        readType,
+                        newerThan,
+                        offset,
+                        limit,
+                        order,
+                        keywords,
+                        excludedSubscriptionIds,
+                        tag,
+                        publicationDates);
         if (response.getStatus() != Status.OK.getStatusCode()) {
             return response;
         }
@@ -290,6 +309,7 @@ public class CategoryREST {
         Preconditions.checkNotNull(req);
         Preconditions.checkNotNull(req.getId());
 
+        var dates = PublicationDateFilter.toRange(req.getPublishedFrom(), req.getPublishedBefore());
         Instant olderThan = req.getOlderThan() == null ? null : Instant.ofEpochMilli(req.getOlderThan());
         Instant insertedBefore = req.getInsertedBefore() == null ? null : Instant.ofEpochMilli(req.getInsertedBefore());
         String keywords = req.getKeywords();
@@ -300,16 +320,16 @@ public class CategoryREST {
             List<FeedSubscription> subs = feedSubscriptionDAO.findAll(user);
             removeExcludedSubscriptions(subs, req.getExcludedSubscriptions());
             feedEntryService.markSubscriptionEntries(
-                    user, subs, olderThan, insertedBefore, entryKeywords, req.getTag());
+                    user, subs, olderThan, insertedBefore, entryKeywords, req.getTag(), dates);
         } else if (STARRED.equals(req.getId())) {
-            feedEntryService.markStarredEntries(user, olderThan, insertedBefore);
+            feedEntryService.markStarredEntries(user, olderThan, insertedBefore, dates);
         } else {
             FeedCategory parent = feedCategoryDAO.findById(user, Long.valueOf(req.getId()));
             List<FeedCategory> categories = feedCategoryDAO.findAllChildrenCategories(user, parent);
             List<FeedSubscription> subs = feedSubscriptionDAO.findByCategories(user, categories);
             removeExcludedSubscriptions(subs, req.getExcludedSubscriptions());
             feedEntryService.markSubscriptionEntries(
-                    user, subs, olderThan, insertedBefore, entryKeywords, req.getTag());
+                    user, subs, olderThan, insertedBefore, entryKeywords, req.getTag(), dates);
         }
         return Response.ok().build();
     }

@@ -104,6 +104,10 @@ msgstr "API token"
 msgid "App token"
 msgstr "App token"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr "Apply"
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "Are you sure you want to delete category <0>{categoryName}</0>?"
@@ -197,6 +201,14 @@ msgstr "Changing password will generate a new API key if you have one"
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "Check that the feed is working"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr "Clear filters"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr "Clear search"
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "Edit user"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "Enabled"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr "End date must be on or after start date"
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "On mobile, show action buttons at the bottom of the screen"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "Only applies to compact, cozy and detailed modes"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr "Only entries within the selected publication dates will be marked as read."
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Oops!"
@@ -833,6 +853,14 @@ msgstr "Primary color"
 msgid "Profile"
 msgstr "Profile"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr "Published from"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr "Published through"
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "Push notification service"
@@ -916,7 +944,7 @@ msgstr "Scroll smoothly when navigating between entries"
 msgid "Scrolling"
 msgstr "Scrolling"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "Search"

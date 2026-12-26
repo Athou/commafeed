@@ -35,6 +35,7 @@ import com.commafeed.frontend.model.request.FeedInfoRequest;
 import com.commafeed.frontend.model.request.FeedModificationRequest;
 import com.commafeed.frontend.model.request.IDRequest;
 import com.commafeed.frontend.model.request.MarkRequest;
+import com.commafeed.frontend.model.request.PublicationDateFilter;
 import com.commafeed.frontend.model.request.SubscribeRequest;
 import com.commafeed.security.AuthenticationContext;
 import com.commafeed.security.Roles;
@@ -50,6 +51,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Singleton;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -135,12 +137,15 @@ public class FeedREST {
             @Parameter(description = "ordering") @QueryParam("order") @DefaultValue("desc") ReadingOrder order,
             @Parameter(
                             description =
-                                    "search for keywords in either the title or the content of the entries, separated by spaces")
+                                    "search for keywords in either the title or the content of the entries, separated"
+                                            + " by spaces")
                     @QueryParam("keywords")
-                    String keywords) {
+                    String keywords,
+            @BeanParam PublicationDateFilter publicationDates) {
 
         Preconditions.checkNotNull(id);
         Preconditions.checkNotNull(readType);
+        var dates = publicationDates.toRange();
 
         List<FeedEntryKeyword> entryKeywords = FeedEntryKeyword.fromQueryString(StringUtils.trimToNull(keywords));
 
@@ -176,7 +181,8 @@ public class FeedREST {
                             true,
                             null,
                             null,
-                            null);
+                            null,
+                            dates);
 
             for (FeedEntryStatus status : list) {
                 entries.getEntries().add(Entry.build(status, config.imageProxyEnabled()));
@@ -216,11 +222,13 @@ public class FeedREST {
             @Parameter(description = "date ordering") @QueryParam("order") @DefaultValue("desc") ReadingOrder order,
             @Parameter(
                             description =
-                                    "search for keywords in either the title or the content of the entries, separated by spaces")
+                                    "search for keywords in either the title or the content of the entries, separated"
+                                            + " by spaces")
                     @QueryParam("keywords")
-                    String keywords) {
+                    String keywords,
+            @BeanParam PublicationDateFilter publicationDates) {
 
-        Response response = getFeedEntries(id, readType, newerThan, offset, limit, order, keywords);
+        Response response = getFeedEntries(id, readType, newerThan, offset, limit, order, keywords, publicationDates);
         if (response.getStatus() != Status.OK.getStatusCode()) {
             return response;
         }
@@ -310,6 +318,7 @@ public class FeedREST {
         Preconditions.checkNotNull(req);
         Preconditions.checkNotNull(req.getId());
 
+        var dates = PublicationDateFilter.toRange(req.getPublishedFrom(), req.getPublishedBefore());
         Instant olderThan = req.getOlderThan() == null ? null : Instant.ofEpochMilli(req.getOlderThan());
         Instant insertedBefore = req.getInsertedBefore() == null ? null : Instant.ofEpochMilli(req.getInsertedBefore());
         String keywords = req.getKeywords();
@@ -319,7 +328,13 @@ public class FeedREST {
         FeedSubscription subscription = feedSubscriptionDAO.findById(user, Long.valueOf(req.getId()));
         if (subscription != null) {
             feedEntryService.markSubscriptionEntries(
-                    user, Collections.singletonList(subscription), olderThan, insertedBefore, entryKeywords, null);
+                    user,
+                    Collections.singletonList(subscription),
+                    olderThan,
+                    insertedBefore,
+                    entryKeywords,
+                    null,
+                    dates);
         }
         return Response.ok().build();
     }

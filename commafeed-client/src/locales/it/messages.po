@@ -104,6 +104,10 @@ msgstr "Token API"
 msgid "App token"
 msgstr "Token app"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "Sei sicuro di voler eliminare la categoria <0>{categoryName}</0>?"
@@ -197,6 +201,14 @@ msgstr "La modifica della password genererà una nuova chiave API se ne hai una"
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "Verifica che il feed funzioni"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "Modifica utente"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "Abilitato"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "Su mobile, mostra i pulsanti di azione in fondo allo schermo"
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "Si applica solo alle modalità compatta, accogliente e dettagliata"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "Ops!"
@@ -833,6 +853,14 @@ msgstr "Colore primario"
 msgid "Profile"
 msgstr "Profilo"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "Servizio di notifiche push"
@@ -916,7 +944,7 @@ msgstr "Scorrere senza problemi durante la navigazione tra le voci"
 msgid "Scrolling"
 msgstr "Scorrimento"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "Cerca"

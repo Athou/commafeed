@@ -104,6 +104,10 @@ msgstr "رمز API"
 msgid "App token"
 msgstr "رمز التطبيق"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/pages/app/CategoryDetailsPage.tsx
 msgid "Are you sure you want to delete category <0>{categoryName}</0>?"
 msgstr "هل أنت متأكد أنك تريد حذف الفئة <0> {categoryName} </0>؟"
@@ -197,6 +201,14 @@ msgstr "سيؤدي تغيير كلمة المرور إلى إنشاء مفتاح
 #: src/components/content/add/Subscribe.tsx
 msgid "Check that the feed is working"
 msgstr "تأكد من عمل الخلاصة"
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear filters"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Clear search"
+msgstr ""
 
 #: src/pages/app/Layout.tsx
 msgid "Close menu"
@@ -358,6 +370,10 @@ msgstr "تحرير المستخدم"
 #: src/pages/admin/AdminUsersPage.tsx
 msgid "Enabled"
 msgstr "ممكن"
+
+#: src/components/header/EntrySearch.tsx
+msgid "End date must be on or after start date"
+msgstr ""
 
 #: src/components/KeyboardShortcutsHelp.tsx
 msgid "Enter"
@@ -716,6 +732,10 @@ msgstr "على الهاتف، أظهر أزرار الإجراءات في أسف
 msgid "Only applies to compact, cozy and detailed modes"
 msgstr "ينطبق فقط على الأوضاع المضغوطة، والدافئة، والمفصلة"
 
+#: src/components/MarkAllAsReadConfirmationDialog.tsx
+msgid "Only entries within the selected publication dates will be marked as read."
+msgstr ""
+
 #: src/pages/ErrorPage.tsx
 msgid "Oops!"
 msgstr "عذراً!"
@@ -833,6 +853,14 @@ msgstr "اللون الأساسي"
 msgid "Profile"
 msgstr "الملف الشخصي"
 
+#: src/components/header/EntrySearch.tsx
+msgid "Published from"
+msgstr ""
+
+#: src/components/header/EntrySearch.tsx
+msgid "Published through"
+msgstr ""
+
 #: src/components/settings/PushNotificationSettings.tsx
 msgid "Push notification service"
 msgstr "خدمة إشعارات الدفع"
@@ -916,7 +944,7 @@ msgstr "قم بالتمرير بسلاسة عند التنقل بين الإدخ
 msgid "Scrolling"
 msgstr "التمرير"
 
-#: src/components/header/Header.tsx
+#: src/components/header/EntrySearch.tsx
 #: src/components/sidebar/TreeSearch.tsx
 msgid "Search"
 msgstr "بحث"

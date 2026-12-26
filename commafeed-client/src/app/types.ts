@@ -119,6 +119,10 @@ export interface GetEntriesRequest {
     id: string
     readType?: ReadingMode
     newerThan?: number
+    /** inclusive publication date in epoch milliseconds */
+    publishedFrom?: number
+    /** exclusive publication date in epoch milliseconds */
+    publishedBefore?: number
     order?: ReadingOrder
     keywords?: string
     excludedSubscriptionIds?: string
@@ -144,6 +148,8 @@ export interface MarkRequest {
     read: boolean
     olderThan?: number
     insertedBefore?: number
+    publishedFrom?: number
+    publishedBefore?: number
     keywords?: string
     excludedSubscriptions?: number[]
     tag?: string

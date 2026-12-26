@@ -16,6 +16,7 @@ import com.commafeed.frontend.model.request.SubscribeRequest;
 import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.narayana.jta.QuarkusTransactionException;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -24,8 +25,10 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.HttpHeaders;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.hc.core5.http.HttpStatus;
 import org.hamcrest.Matchers;
+import org.hibernate.exception.SnapshotIsolationException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -493,13 +496,21 @@ class SecurityIT extends BaseIT {
     }
 
     private void runRefreshAllConcurrentlyWith(Runnable concurrentChange) {
-        QuarkusTransaction.requiringNew()
-                .call(() -> {
-                    User user = userDAO.get().findByName(USER_NAME);
-                    concurrentChange.run();
-                    feedSubscriptionService.get().refreshAll(user);
-                    return null;
-                });
+        try {
+            QuarkusTransaction.requiringNew()
+                    .call(() -> {
+                        User user = userDAO.get().findByName(USER_NAME);
+                        concurrentChange.run();
+                        feedSubscriptionService.get().refreshAll(user);
+                        return null;
+                    });
+        } catch (QuarkusTransactionException e) {
+            // MariaDB's snapshot isolation rejects the refreshAll update because the row changed since it was read,
+            // which also preserves the concurrent change
+            if (ExceptionUtils.indexOfType(e, SnapshotIsolationException.class) == -1) {
+                throw e;
+            }
+        }
     }
 
     private Long createUser(boolean admin) {

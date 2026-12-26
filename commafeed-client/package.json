@@ -46,7 +46,7 @@
         "react-redux": "9.3.2",
         "react-router-dom": "7.18.7",
         "react-swipeable": "7.0.2",
-        "style-to-object": "2.0.2",
+        "style-to-object": "2.0.3",
         "throttle-debounce": "5.0.2",
         "tinycon": "0.6.8",
         "tss-react": "4.9.21",

@@ -45,6 +45,24 @@ class UrlsTest {
     }
 
     @Test
+    void testNormalizationKeepsUrlsWithCredentialsDistinct() {
+        String noCredentials = "https://private.example/feed.xml";
+        String userA = "https://victim:sid@private.example/feed.xml";
+        String userACaseChanged = "https://victim:SID@private.example/feed.xml";
+        String userAHttp = "http://victim:sid@private.example/feed.xml";
+        String userB = "https://other:secret@private.example/feed.xml";
+        String usernameOnly = "https://victim@private.example/feed.xml";
+
+        Assertions.assertEquals(userA, Urls.normalize(userA));
+
+        Assertions.assertNotEquals(Urls.normalize(noCredentials), Urls.normalize(userA));
+        Assertions.assertNotEquals(Urls.normalize(userA), Urls.normalize(userACaseChanged));
+        Assertions.assertNotEquals(Urls.normalize(userA), Urls.normalize(userAHttp));
+        Assertions.assertNotEquals(Urls.normalize(userA), Urls.normalize(userB));
+        Assertions.assertNotEquals(Urls.normalize(noCredentials), Urls.normalize(usernameOnly));
+    }
+
+    @Test
     void testToAbsoluteUrl() {
         String expected = "http://a.com/blog/entry/1";
 

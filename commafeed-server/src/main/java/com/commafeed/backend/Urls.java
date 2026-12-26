@@ -93,6 +93,11 @@ public class Urls {
         }
 
         ParsedUrl parsedUrl = ParsedUrl.parseUrl(url);
+        if (StringUtils.isNotEmpty(parsedUrl.getUsername()) || StringUtils.isNotEmpty(parsedUrl.getPassword())) {
+            // urls with credentials are private to the user, never merge them with other feeds
+            return url;
+        }
+
         Canonicalizer.AGGRESSIVE.canonicalize(parsedUrl);
         String normalized = parsedUrl.toString();
         if (normalized == null) {

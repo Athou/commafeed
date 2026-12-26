@@ -8,12 +8,14 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 
 import java.sql.Types;
 import java.time.Instant;
 
 @Entity
+@DynamicUpdate
 @Table(name = "USERS")
 @SuppressWarnings("serial")
 @Getter

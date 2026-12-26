@@ -3,6 +3,9 @@ package com.commafeed.integration;
 import com.commafeed.ExceptionMappers.CommaFeedApplicationError;
 import com.commafeed.ExceptionMappers.UnauthorizedResponse;
 import com.commafeed.TestConstants;
+import com.commafeed.backend.dao.UserDAO;
+import com.commafeed.backend.model.User;
+import com.commafeed.backend.service.FeedSubscriptionService;
 import com.commafeed.frontend.exception.CommaFeedExceptionType;
 import com.commafeed.frontend.model.Entries;
 import com.commafeed.frontend.model.UserModel;
@@ -12,10 +15,13 @@ import com.commafeed.frontend.model.request.ProfileModificationRequest;
 import com.commafeed.frontend.model.request.SubscribeRequest;
 import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.core.HttpHeaders;
 
 import org.apache.hc.core5.http.HttpStatus;
@@ -34,6 +40,10 @@ class SecurityIT extends BaseIT {
     private static final String USER_NAME = "session-user";
     private static final String USER_PASSWORD = "MyPassword123!";
     private static final String NEW_USER_PASSWORD = "MyNewPassword123!";
+
+    // resolved lazily, these beans need an active transaction to be created
+    @Inject Instance<UserDAO> userDAO;
+    @Inject Instance<FeedSubscriptionService> feedSubscriptionService;
 
     @BeforeEach
     void setup() {
@@ -275,6 +285,59 @@ class SecurityIT extends BaseIT {
     }
 
     @Test
+    void apiKeyRevocationIsNotOverwrittenByConcurrentRefreshAll() {
+        createUser(false);
+        String session = session(USER_NAME, USER_PASSWORD);
+        generateApiKey(session);
+        String apiKey = profile(session).getApiKey();
+
+        // the refreshAll transaction reads the user, the key is revoked and committed before refreshAll commits
+        runRefreshAllConcurrentlyWith(() ->
+                RestAssured.given()
+                        .header(HttpHeaders.COOKIE, session)
+                        .contentType(ContentType.JSON)
+                        .post("rest/user/profile/apiKey/revoke")
+                        .then()
+                        .statusCode(HttpStatus.SC_OK));
+
+        assertApiKeyStatus(apiKey, HttpStatus.SC_UNAUTHORIZED);
+        Assertions.assertNull(profile(session).getApiKey());
+    }
+
+    @Test
+    void passwordChangeIsNotOverwrittenByConcurrentRefreshAll() {
+        createUser(false);
+        String session = session(USER_NAME, USER_PASSWORD);
+        generateApiKey(session);
+        String apiKey = profile(session).getApiKey();
+
+        // the refreshAll transaction reads the user, the password is changed and committed before refreshAll commits
+        runRefreshAllConcurrentlyWith(() -> {
+            ProfileModificationRequest req = new ProfileModificationRequest();
+            req.setCurrentPassword(USER_PASSWORD);
+            req.setNewPassword(NEW_USER_PASSWORD);
+            RestAssured.given()
+                    .header(HttpHeaders.COOKIE, session)
+                    .body(req)
+                    .contentType(ContentType.JSON)
+                    .post("rest/user/profile")
+                    .then()
+                    .statusCode(HttpStatus.SC_OK);
+        });
+
+        assertSessionStatus(session, HttpStatus.SC_UNAUTHORIZED);
+        assertApiKeyStatus(apiKey, HttpStatus.SC_UNAUTHORIZED);
+        RestAssured.given()
+                .auth()
+                .none()
+                .formParams("j_username", USER_NAME, "j_password", USER_PASSWORD)
+                .post("j_security_check")
+                .then()
+                .statusCode(HttpStatus.SC_UNAUTHORIZED);
+        assertSessionStatus(session(USER_NAME, NEW_USER_PASSWORD), HttpStatus.SC_OK);
+    }
+
+    @Test
     void apiKeyCannotManageApiKeys() {
         createUser(false);
         String session = session(USER_NAME, USER_PASSWORD);
@@ -427,6 +490,16 @@ class SecurityIT extends BaseIT {
                         .extract()
                         .header(HttpHeaders.SET_COOKIE);
         Assertions.assertTrue(browserSetCookie.contains("Max-Age=0"));
+    }
+
+    private void runRefreshAllConcurrentlyWith(Runnable concurrentChange) {
+        QuarkusTransaction.requiringNew()
+                .call(() -> {
+                    User user = userDAO.get().findByName(USER_NAME);
+                    concurrentChange.run();
+                    feedSubscriptionService.get().refreshAll(user);
+                    return null;
+                });
     }
 
     private Long createUser(boolean admin) {

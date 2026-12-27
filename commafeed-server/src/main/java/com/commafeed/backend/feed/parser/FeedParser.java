@@ -23,6 +23,7 @@ import jakarta.inject.Singleton;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
 import org.jdom2.Element;
 import org.jdom2.Namespace;
@@ -71,7 +72,7 @@ public class FeedParser {
             handleForeignMarkup(feed);
 
             String title = feed.getTitle();
-            String link = Urls.sanitize(feed.getLink());
+            String link = Urls.sanitize(getWebsiteUrl(feed, feedUrl));
             String iconUrl = Urls.sanitize(feed.getIcon() != null ? feed.getIcon().getUrl() : null);
             List<Entry> entries = buildEntries(feed, feedUrl);
             Instant lastEntryDate = entries.stream().findFirst().map(Entry::published).orElse(null);
@@ -105,6 +106,21 @@ public class FeedParser {
                 feed.getLinks().add(link);
             }
         }
+    }
+
+    /** Returns the url of the website the feed belongs to */
+    private String getWebsiteUrl(SyndFeed feed, String feedUrl) {
+        if (!Strings.CS.startsWith(feed.getFeedType(), "atom")) {
+            return feed.getLink();
+        }
+
+        // for atom feeds, rome returns the "self" link if there is one, but that is the url of the feed itself
+        // the url of the website is the "alternate" link, which can be relative
+        return feed.getLinks().stream()
+                .filter(link -> "alternate".equals(link.getRel()) && StringUtils.isNotBlank(link.getHref()))
+                .findFirst()
+                .map(link -> Urls.toAbsolute(link.getHref(), null, feedUrl))
+                .orElseGet(feed::getLink);
     }
 
     private List<Entry> buildEntries(SyndFeed feed, String feedUrl) {

@@ -13,6 +13,8 @@ import { forwardRef, type MouseEventHandler, type ReactNode } from "react"
 import { Constants } from "@/app/constants"
 import { useActionButton } from "@/hooks/useActionButton"
 
+const shortcutEvents = { hover: true, focus: true, touch: false }
+
 export type Mode = "auto" | "mobile" | "desktop"
 
 interface ActionButtonProps {
@@ -23,6 +25,7 @@ interface ActionButtonProps {
     variant?: ActionIconVariant & ButtonVariant
     mode?: Mode
     href?: string
+    shortcut?: string
 }
 
 /**
@@ -42,34 +45,44 @@ export const ActionButton = forwardRef<HTMLDivElement, ActionButtonProps>((props
         ? ({ component: "a", href: props.href, target: "_blank", rel: "noreferrer" } as const)
         : ({ component: "button" } as const)
 
+    const actionProps = {
+        ...linkProps,
+        variant,
+        className: props.className,
+        onClick: props.onClick,
+        "aria-label": label,
+        "aria-keyshortcuts": props.shortcut,
+    }
+    const action = iconOnly ? (
+        <ActionIcon {...actionProps} color={theme.primaryColor}>
+            {props.icon}
+        </ActionIcon>
+    ) : (
+        <Button {...actionProps} size="xs" leftSection={props.icon}>
+            {label}
+        </Button>
+    )
+
     return (
         <Box ref={ref} className="cf-action-button">
-            {iconOnly && (
-                <Tooltip label={label} openDelay={Constants.tooltip.delay}>
-                    <ActionIcon
-                        {...linkProps}
-                        color={theme.primaryColor}
-                        variant={variant}
-                        className={props.className}
-                        onClick={props.onClick}
-                        aria-label={label}
-                    >
-                        {props.icon}
-                    </ActionIcon>
-                </Tooltip>
-            )}
-            {!iconOnly && (
-                <Button
-                    {...linkProps}
-                    variant={variant}
-                    size="xs"
-                    className={props.className}
-                    leftSection={props.icon}
-                    onClick={props.onClick}
-                    aria-label={label}
+            {iconOnly || props.shortcut ? (
+                <Tooltip
+                    label={
+                        props.shortcut ? (
+                            <>
+                                {label} ({props.shortcut})
+                            </>
+                        ) : (
+                            label
+                        )
+                    }
+                    openDelay={Constants.tooltip.delay}
+                    events={props.shortcut ? shortcutEvents : undefined}
                 >
-                    {label}
-                </Button>
+                    {action}
+                </Tooltip>
+            ) : (
+                action
             )}
         </Box>
     )

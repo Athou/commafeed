@@ -19,11 +19,14 @@ import { useActionButton } from "@/hooks/useActionButton"
 import { useMobile } from "@/hooks/useMobile"
 import { ShareButtons } from "./ShareButtons"
 
+const shortcuts = { toggleRead: "M", toggleStar: "S", openLink: "V" } as const
+
 interface FeedEntryFooterProps {
     entry: Entry
 }
 
 export function FeedEntryFooter(props: Readonly<FeedEntryFooterProps>) {
+    const selected = useAppSelector(state => state.entries.selectedEntryId === props.entry.id)
     const tags = useAppSelector(state => state.user.tags)
     const mobile = useMobile()
     const { spacing } = useActionButton()
@@ -52,12 +55,14 @@ export function FeedEntryFooter(props: Readonly<FeedEntryFooterProps>) {
                     <ActionButton
                         icon={props.entry.read ? <TbMail size={18} /> : <TbMailOpened size={18} />}
                         label={props.entry.read ? msg`Keep unread` : msg`Mark as read`}
+                        shortcut={selected ? shortcuts.toggleRead : undefined}
                         onClick={readStatusButtonClicked}
                     />
                 )}
                 <ActionButton
                     icon={props.entry.starred ? <TbStarOff size={18} /> : <TbStar size={18} />}
                     label={props.entry.starred ? msg`Unstar` : msg`Star`}
+                    shortcut={selected && props.entry.markable ? shortcuts.toggleStar : undefined}
                     onClick={async () =>
                         await dispatch(
                             starEntry({
@@ -103,7 +108,12 @@ export function FeedEntryFooter(props: Readonly<FeedEntryFooterProps>) {
                     </Popover>
                 )}
 
-                <ActionButton icon={<TbExternalLink size={18} />} label={msg`Open link`} href={props.entry.url} />
+                <ActionButton
+                    icon={<TbExternalLink size={18} />}
+                    label={msg`Open link`}
+                    href={props.entry.url}
+                    shortcut={selected ? shortcuts.openLink : undefined}
+                />
             </Group>
 
             <ActionButton

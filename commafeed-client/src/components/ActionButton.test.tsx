@@ -39,6 +39,24 @@ describe("ActionButton", () => {
         expect(tooltip).toContainHTML(label)
     })
 
+    it.each([false, true])("shows a shortcut on hover and keeps the label for mobile=%s", async mobile => {
+        vi.mocked(useActionButton).mockReturnValue({ mobile, spacing: 0 })
+        render(<ActionButton label={label} icon={icon} shortcut="M" />, { wrapper: MantineProvider })
+        const button = screen.getByRole("button", { name: label })
+        fireEvent.mouseEnter(button)
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Test Label (M)")
+        expect(button).toHaveAccessibleName(label)
+    })
+
+    it("shows the open-link shortcut on keyboard focus", async () => {
+        vi.mocked(useActionButton).mockReturnValue({ mobile: false, spacing: 0 })
+        render(<ActionButton label={label} icon={icon} href="https://example.org" shortcut="V" />, {
+            wrapper: MantineProvider,
+        })
+        screen.getByRole("link", { name: label }).focus()
+        expect(await screen.findByRole("tooltip")).toHaveTextContent("Test Label (V)")
+    })
+
     it("calls onClick handler when clicked", () => {
         vi.mocked(useActionButton).mockReturnValue({ mobile: false, spacing: 0 })
         const clickListener = vi.fn()

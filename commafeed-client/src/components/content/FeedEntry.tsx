@@ -25,6 +25,9 @@ interface FeedEntryProps {
     onContextMenuChange: (opened: boolean) => void
 }
 
+const dividerVariant = "dashed"
+const headerDividerClass = "cf-header-divider"
+
 const useStyles = tss
     .withParams<{
         read: boolean
@@ -123,6 +126,7 @@ export function FeedEntry(props: Readonly<FeedEntryProps>) {
         fontSizePercentage,
     })
 
+    const customContextMenu = useAppSelector(state => state.user.settings?.customContextMenu)
     const externalLinkDisplayMode = useAppSelector(state => state.user.settings?.externalLinkIconDisplayMode)
     const starIconDisplayMode = useAppSelector(state => state.user.settings?.starIconDisplayMode)
     const mobile = useMobile()
@@ -210,10 +214,13 @@ export function FeedEntry(props: Readonly<FeedEntryProps>) {
             </FeedEntryContextMenu>
             {props.expanded && (
                 <Box px={paddingX} pb={paddingY} onClick={props.onBodyClick}>
+                    {customContextMenu && (
+                        <Divider variant={dividerVariant} mb={paddingY} className={headerDividerClass} />
+                    )}
                     <Box className={`${classes.body} cf-content`}>
                         <FeedEntryBody entry={props.entry} />
                     </Box>
-                    <Divider variant="dashed" my={paddingY} className="cf-footer-divider" />
+                    <Divider variant={dividerVariant} my={paddingY} className="cf-footer-divider" />
                     <FeedEntryFooter entry={props.entry} />
                 </Box>
             )}

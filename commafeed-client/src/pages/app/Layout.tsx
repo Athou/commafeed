@@ -45,7 +45,7 @@ function LogoAndTitle() {
             style={{ cursor: "pointer" }}
         >
             <Box className="cf-logo">
-                <Logo size={24} />
+                <Logo size={24} themed />
             </Box>
             <Title order={3} pl="md" className="cf-title">
                 CommaFeed

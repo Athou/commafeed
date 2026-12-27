@@ -11,6 +11,8 @@ import { tss } from "@/tss"
 
 type Color = `#${string}`
 
+const maxColumns = 4
+
 const useStyles = tss
     .withParams<{
         color: Color
@@ -111,7 +113,9 @@ export function ShareButtons(
     const desc = encodeURIComponent(props.description)
     const clipboardAvailable = typeof navigator.clipboard !== "undefined"
     const nativeSharingAvailable = typeof navigator.share !== "undefined"
-    const showNativeSection = clipboardAvailable || nativeSharingAvailable
+    const nativeButtonCount = Number(clipboardAvailable) + Number(nativeSharingAvailable)
+    const columns = Math.min(maxColumns, Math.max(nativeButtonCount, enabledSharingSites.length))
+    const showNativeSection = nativeButtonCount > 0
     const showSharingSites = enabledSharingSites.length > 0
     const showDivider = showNativeSection && showSharingSites
     const showNoSharingOptionsAvailable = !showNativeSection && !showSharingSites
@@ -119,7 +123,7 @@ export function ShareButtons(
     return (
         <>
             {showNativeSection && (
-                <SimpleGrid cols={4}>
+                <SimpleGrid cols={columns}>
                     {clipboardAvailable && <CopyUrlButton url={props.url} />}
                     {nativeSharingAvailable && (
                         <BrowserNativeShareButton url={props.url} description={props.description} />
@@ -130,7 +134,7 @@ export function ShareButtons(
             {showDivider && <Divider my="xs" />}
 
             {showSharingSites && (
-                <SimpleGrid cols={4}>
+                <SimpleGrid cols={columns}>
                     {enabledSharingSites.map(site => (
                         <SiteShareButton
                             key={site}

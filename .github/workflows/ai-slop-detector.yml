@@ -1,0 +1,21 @@
+name: AgentScan
+
+on:
+    pull_request_target:
+        types:
+            - opened
+            - reopened
+    issues:
+        types:
+            - opened
+
+jobs:
+    agentscan:
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+            issues: write
+            contents: read
+        steps:
+            - name: AgentScan
+              uses: MatteoGabriele/agentscan-action@cf04c35d68aaf0f556a82d91f02d455a6e6d8823 # v2.8.1

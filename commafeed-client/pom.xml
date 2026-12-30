@@ -48,6 +48,16 @@
 						</configuration>
 					</execution>
 					<execution>
+						<id>npm run i18n:check</id>
+						<goals>
+							<goal>npm</goal>
+						</goals>
+						<phase>compile</phase>
+						<configuration>
+							<arguments>run i18n:check</arguments>
+						</configuration>
+					</execution>
+					<execution>
 						<id>npm run test</id>
 						<goals>
 							<goal>npm</goal>

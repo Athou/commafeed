@@ -12,7 +12,8 @@
         "test:ci": "vitest run",
         "lint": "biome check",
         "lint:fix": "biome check --write",
-        "i18n:extract": "lingui extract --clean"
+        "i18n:extract": "lingui extract --clean",
+        "i18n:check": "lingui check sync --clean"
     },
     "dependencies": {
         "@emotion/react": "11.14.0",

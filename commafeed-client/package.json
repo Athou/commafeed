@@ -17,8 +17,8 @@
     "dependencies": {
         "@emotion/react": "11.14.0",
         "@fontsource/open-sans": "5.3.1",
-        "@lingui/core": "6.12.0",
-        "@lingui/react": "6.12.0",
+        "@lingui/core": "6.13.0",
+        "@lingui/react": "6.13.0",
         "@mantine/core": "9.9.0",
         "@mantine/dates": "9.9.0",
         "@mantine/form": "9.9.0",
@@ -54,8 +54,8 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.12",
-        "@lingui/cli": "6.12.0",
-        "@lingui/vite-plugin": "6.12.0",
+        "@lingui/cli": "6.13.0",
+        "@lingui/vite-plugin": "6.13.0",
         "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
         "@testing-library/user-event": "14.6.15",

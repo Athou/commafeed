@@ -2,6 +2,7 @@ package com.commafeed.backend.service;
 
 import com.commafeed.CommaFeedConfiguration;
 import com.commafeed.backend.dao.FeedCategoryDAO;
+import com.commafeed.backend.dao.FeedEntryTagDAO;
 import com.commafeed.backend.dao.FeedSubscriptionDAO;
 import com.commafeed.backend.dao.UserDAO;
 import com.commafeed.backend.dao.UserRoleDAO;
@@ -27,6 +28,7 @@ class UserServiceTest {
 
     @Mock private CommaFeedConfiguration commaFeedConfiguration;
     @Mock private FeedCategoryDAO feedCategoryDAO;
+    @Mock private FeedEntryTagDAO feedEntryTagDAO;
     @Mock private FeedSubscriptionDAO feedSubscriptionDAO;
     @Mock private UserDAO userDAO;
     @Mock private UserSettingsDAO userSettingsDAO;
@@ -44,6 +46,7 @@ class UserServiceTest {
         userService =
                 new UserService(
                         feedCategoryDAO,
+                        feedEntryTagDAO,
                         feedSubscriptionDAO,
                         userDAO,
                         userRoleDAO,

@@ -1,10 +1,15 @@
 package com.commafeed.integration.rest;
 
+import com.commafeed.CommaFeedConstants;
 import com.commafeed.TestConstants;
+import com.commafeed.frontend.model.Entry;
 import com.commafeed.frontend.model.Settings;
+import com.commafeed.frontend.model.request.MarkRequest;
 import com.commafeed.frontend.model.request.PasswordResetConfirmationRequest;
 import com.commafeed.frontend.model.request.PasswordResetRequest;
 import com.commafeed.frontend.model.request.RegistrationRequest;
+import com.commafeed.frontend.model.request.StarRequest;
+import com.commafeed.frontend.model.request.TagRequest;
 import com.commafeed.integration.BaseIT;
 
 import io.quarkus.mailer.MockMailbox;
@@ -16,12 +21,14 @@ import io.vertx.ext.mail.MailMessage;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.HttpHeaders;
 
+import org.apache.hc.core5.http.HttpStatus;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.net.HttpCookie;
@@ -167,5 +174,106 @@ class UserIT extends BaseIT {
 
         Settings updatedSettings = RestAssured.given().get("rest/user/settings").then().extract().as(Settings.class);
         Assertions.assertEquals("zh-TW", updatedSettings.getLanguage());
+    }
+
+    @Nested
+    class DeleteAccount {
+        private static final String USERNAME = "test";
+        private static final String PASSWORD = "MyPassword123!";
+
+        @Test
+        void accountIsRemoved() {
+            registerUser(USERNAME, PASSWORD);
+            authenticateAs(USERNAME, PASSWORD);
+            assertAuthenticated();
+
+            deleteAccount(HttpStatus.SC_OK);
+            assertNotAuthenticated();
+
+            // the name and email are available again
+            registerUser(USERNAME, PASSWORD);
+            assertAuthenticated();
+        }
+
+        @Test
+        void userWithData() {
+            registerUser(USERNAME, PASSWORD);
+            authenticateAs(USERNAME, PASSWORD);
+
+            Settings settings = RestAssured.given().get("rest/user/settings").then().extract().as(Settings.class);
+            RestAssured.given()
+                    .body(settings)
+                    .contentType(ContentType.JSON)
+                    .post("rest/user/settings")
+                    .then()
+                    .statusCode(HttpStatus.SC_OK);
+
+            Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl(), createCategory("test-category"));
+            Entry entry = getFeedEntries(subscriptionId).getEntries().getFirst();
+
+            StarRequest starRequest = new StarRequest();
+            starRequest.setId(entry.getId());
+            starRequest.setStarred(true);
+            RestAssured.given()
+                    .body(starRequest)
+                    .contentType(ContentType.JSON)
+                    .post("rest/entry/star")
+                    .then()
+                    .statusCode(HttpStatus.SC_OK);
+
+            TagRequest tagRequest = new TagRequest();
+            tagRequest.setEntryId(Long.valueOf(entry.getId()));
+            tagRequest.setTags(List.of("my-tag"));
+            RestAssured.given()
+                    .body(tagRequest)
+                    .contentType(ContentType.JSON)
+                    .post("rest/entry/tag")
+                    .then()
+                    .statusCode(HttpStatus.SC_OK);
+
+            MarkRequest markRequest = new MarkRequest();
+            markRequest.setId(entry.getId());
+            markRequest.setRead(true);
+            RestAssured.given()
+                    .body(markRequest)
+                    .contentType(ContentType.JSON)
+                    .post("rest/entry/mark")
+                    .then()
+                    .statusCode(HttpStatus.SC_OK);
+
+            deleteAccount(HttpStatus.SC_OK);
+            assertNotAuthenticated();
+        }
+
+        @Test
+        void demoAccountCannotBeDeleted() {
+            // the demo account is created during initial setup
+            authenticateAs(CommaFeedConstants.USERNAME_DEMO, "demo");
+
+            deleteAccount(HttpStatus.SC_FORBIDDEN);
+            assertAuthenticated();
+        }
+
+        @Test
+        void lastAdminCannotBeDeleted() {
+            deleteAccount(HttpStatus.SC_FORBIDDEN);
+            assertAuthenticated();
+        }
+
+        private void deleteAccount(int expectedStatus) {
+            RestAssured.given()
+                    .contentType(ContentType.JSON)
+                    .post("rest/user/profile/deleteAccount")
+                    .then()
+                    .statusCode(expectedStatus);
+        }
+
+        private void assertAuthenticated() {
+            RestAssured.given().get("rest/user/profile").then().statusCode(HttpStatus.SC_OK);
+        }
+
+        private void assertNotAuthenticated() {
+            RestAssured.given().get("rest/user/profile").then().statusCode(HttpStatus.SC_UNAUTHORIZED);
+        }
     }
 }

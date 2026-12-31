@@ -8,6 +8,7 @@ import com.commafeed.backend.model.User;
 
 import jakarta.inject.Singleton;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaDelete;
 
 import org.hibernate.query.criteria.CriteriaDefinition;
 
@@ -65,5 +66,12 @@ public class FeedEntryTagDAO extends GenericDAO<FeedEntryTag> {
                 .getResultList()
                 .stream()
                 .collect(Collectors.groupingBy(t -> t.getEntry().getId()));
+    }
+
+    public int deleteByUser(User user) {
+        CriteriaDelete<FeedEntryTag> delete =
+                getEntityManager().getCriteriaBuilder().createCriteriaDelete(FeedEntryTag.class);
+        delete.where(delete.from(FeedEntryTag.class).get(FeedEntryTag_.user).equalTo(user));
+        return getEntityManager().createStatement(delete).execute();
     }
 }

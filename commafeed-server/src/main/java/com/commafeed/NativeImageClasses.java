@@ -422,6 +422,7 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
             com.rometools.opml.io.impl.OPML10Generator.class,
             com.rometools.opml.io.impl.OPML20Generator.class,
             com.rometools.opml.io.impl.OPML10Parser.class,
+            com.rometools.opml.io.impl.OPML11Parser.class,
             com.rometools.opml.io.impl.OPML20Parser.class,
             com.rometools.opml.feed.synd.impl.ConverterForOPML10.class,
             com.rometools.opml.feed.synd.impl.ConverterForOPML20.class,

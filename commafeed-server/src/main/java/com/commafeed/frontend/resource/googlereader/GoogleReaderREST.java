@@ -48,6 +48,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -243,25 +244,45 @@ public class GoogleReaderREST {
         }
         destinationName = FeedUtils.truncate(destinationName, 128);
 
-        FeedCategory category = findCategoryByName(user, sourceName);
-        if (category == null) {
+        // category names are not unique across the tree, and this endpoint only gets a
+        // name, so refuse to guess which folder was meant when a name matches several
+        List<FeedCategory> sources = findCategoriesByName(user, sourceName);
+        if (sources.isEmpty()) {
             return Response.status(Status.NOT_FOUND).build();
+        }
+        if (sources.size() > 1) {
+            return ambiguousCategoryName(sourceName);
+        }
+        FeedCategory category = sources.getFirst();
+
+        List<FeedCategory> destinations = findCategoriesByName(user, destinationName);
+        if (destinations.size() > 1) {
+            return ambiguousCategoryName(destinationName);
         }
         if (sourceName.equals(destinationName)) {
             return Response.ok("OK").build();
         }
 
-        FeedCategory existing = findCategoryByName(user, destinationName);
+        FeedCategory existing = destinations.isEmpty() ? null : destinations.getFirst();
         if (existing == null) {
             category.setName(destinationName);
         } else {
+            // merging into a descendant would reparent that descendant (or one of its
+            // ancestors) onto itself and create a cycle, so reject it before touching
+            // anything, like CategoryREST.modifyCategory does
+            List<FeedCategory> descendants = feedCategoryDAO.findAllChildrenCategories(user, category);
+            if (descendants.stream().anyMatch(c -> c.getId().equals(existing.getId()))) {
+                return Response.status(Status.BAD_REQUEST)
+                        .entity("cannot rename a category onto its own descendant")
+                        .build();
+            }
             // renaming onto an existing folder merges into it, like other Google Reader
             // implementations: subscriptions and child categories move over, then the
             // now empty source category is removed
             for (FeedSubscription sub : feedSubscriptionDAO.findByCategory(user, category)) {
                 sub.setCategory(existing);
             }
-            for (FeedCategory child : feedCategoryDAO.findAllChildrenCategories(user, category)) {
+            for (FeedCategory child : descendants) {
                 if (!child.getId().equals(category.getId())
                         && child.getParent() != null
                         && child.getParent().getId().equals(category.getId())) {
@@ -289,15 +310,25 @@ public class GoogleReaderREST {
             return Response.status(Status.BAD_REQUEST).build();
         }
 
+        // resolve every name before deleting anything: a name matching several
+        // categories is ambiguous, and deleting only some of the requested tags
+        // before hitting it would leave a half-applied request behind
+        Map<Long, FeedCategory> categories = new LinkedHashMap<>();
         for (String source : sources) {
             String name = labelName(source);
             if (StringUtils.isBlank(name)) {
                 continue;
             }
-            FeedCategory category = findCategoryByName(user, name);
-            if (category == null) {
-                continue;
+            List<FeedCategory> matches = findCategoriesByName(user, name);
+            if (matches.size() > 1) {
+                return ambiguousCategoryName(name);
             }
+            if (!matches.isEmpty()) {
+                categories.put(matches.getFirst().getId(), matches.getFirst());
+            }
+        }
+
+        for (FeedCategory category : categories.values()) {
             // same semantics as deleting a category in the native API: subscriptions
             // become uncategorised and child categories move to the root, nothing is
             // unsubscribed
@@ -792,6 +823,14 @@ public class GoogleReaderREST {
 
     private FeedCategory findCategoryByName(User user, String name) {
         return feedCategoryDAO.findAll(user).stream().filter(c -> c.getName().equals(name)).findFirst().orElse(null);
+    }
+
+    private List<FeedCategory> findCategoriesByName(User user, String name) {
+        return feedCategoryDAO.findAll(user).stream().filter(c -> c.getName().equals(name)).toList();
+    }
+
+    private Response ambiguousCategoryName(String name) {
+        return Response.status(Status.BAD_REQUEST).entity("multiple categories are named \"" + name + "\"").build();
     }
 
     private String streamIdString(GoogleReaderStreamId parsed) {

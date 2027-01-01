@@ -280,6 +280,59 @@ class GoogleReaderIT extends BaseIT {
         Assertions.assertTrue(list.getSubscriptions().isEmpty());
     }
 
+    @Test
+    void renameTag() {
+        createCategory("old-name");
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        client.postForm(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/old-name", "dest", "user/-/label/new-name", "T", token));
+
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertTrue(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/new-name")));
+        Assertions.assertFalse(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/old-name")));
+    }
+
+    @Test
+    void renameTagOntoExistingTagMerges() {
+        createCategory("source-category");
+        createCategory("destination-category");
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        client.postForm(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of(
+                        "s",
+                        "user/-/label/source-category",
+                        "dest",
+                        "user/-/label/destination-category",
+                        "T",
+                        token));
+
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertEquals(
+                1,
+                tagList.getTags().stream()
+                        .filter(t -> t.getId().equals("user/-/label/destination-category"))
+                        .count());
+        Assertions.assertFalse(
+                tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/source-category")));
+    }
+
+    @Test
+    void disableTag() {
+        createCategory("to-disable");
+        createCategory("to-keep");
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        client.postForm(BASE + "/reader/api/0/disable-tag", Map.of("s", "user/-/label/to-disable", "T", token));
+
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertFalse(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/to-disable")));
+        Assertions.assertTrue(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/to-keep")));
+    }
+
     private record GoogleReaderClient(String token) {
 
         private RequestSpecification given() {

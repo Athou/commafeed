@@ -297,6 +297,30 @@ class GoogleReaderIT extends BaseIT {
     }
 
     @Test
+    void renameTagWithTooLongDestinationIsRejected() {
+        createCategory("old-name");
+        String longestName = "a".repeat(128);
+        createCategory(longestName);
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        // one character over the limit: truncating it would merge old-name
+        // into the existing 128-character category, so nothing may change
+        Response response =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/rename-tag",
+                        Map.of("s", "user/-/label/old-name", "dest", "user/-/label/" + longestName + "b", "T", token));
+
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertTrue(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/old-name")));
+        Assertions.assertTrue(
+                tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/" + longestName)));
+        Assertions.assertEquals(
+                2,
+                tagList.getTags().stream().filter(t -> t.getId().startsWith("user/-/label/")).count());
+    }
+
+    @Test
     void renameTagOntoExistingTagMerges() {
         createCategory("source-category");
         createCategory("destination-category");

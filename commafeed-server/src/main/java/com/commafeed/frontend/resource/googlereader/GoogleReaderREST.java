@@ -242,7 +242,12 @@ public class GoogleReaderREST {
         if (StringUtils.isBlank(sourceName) || StringUtils.isBlank(destinationName)) {
             return Response.status(Status.BAD_REQUEST).build();
         }
-        destinationName = FeedUtils.truncate(destinationName, 128);
+        // category names hold at most 128 characters, so reject a longer
+        // destination instead of truncating it: truncating could silently
+        // merge into an existing folder whose name is the truncated one
+        if (destinationName.length() > 128) {
+            return Response.status(Status.BAD_REQUEST).entity("category name is too long").build();
+        }
 
         // category names are not unique across the tree, and this endpoint only gets a
         // name, so refuse to guess which folder was meant when a name matches several

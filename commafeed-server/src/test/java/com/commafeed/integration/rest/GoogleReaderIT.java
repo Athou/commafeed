@@ -341,9 +341,10 @@ class GoogleReaderIT extends BaseIT {
         createCategory("child-category", parentId);
         String token = client.get(BASE + "/reader/api/0/token").asString();
 
-        Response response = client.postFormResponse(
-                BASE + "/reader/api/0/rename-tag",
-                Map.of("s", "user/-/label/parent-category", "dest", "user/-/label/child-category", "T", token));
+        Response response =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/rename-tag",
+                        Map.of("s", "user/-/label/parent-category", "dest", "user/-/label/child-category", "T", token));
 
         Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
         Category root = getRootCategory();
@@ -360,9 +361,16 @@ class GoogleReaderIT extends BaseIT {
         createCategory("grandchild-category", childId);
         String token = client.get(BASE + "/reader/api/0/token").asString();
 
-        Response response = client.postFormResponse(
-                BASE + "/reader/api/0/rename-tag",
-                Map.of("s", "user/-/label/parent-category", "dest", "user/-/label/grandchild-category", "T", token));
+        Response response =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/rename-tag",
+                        Map.of(
+                                "s",
+                                "user/-/label/parent-category",
+                                "dest",
+                                "user/-/label/grandchild-category",
+                                "T",
+                                token));
 
         Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
         Category parent = getRootCategory().getChildren().getFirst();
@@ -380,12 +388,14 @@ class GoogleReaderIT extends BaseIT {
         createCategory("unique-source");
         String token = client.get(BASE + "/reader/api/0/token").asString();
 
-        Response ambiguousSource = client.postFormResponse(
-                BASE + "/reader/api/0/rename-tag",
-                Map.of("s", "user/-/label/duplicate-name", "dest", "user/-/label/new-name", "T", token));
-        Response ambiguousDestination = client.postFormResponse(
-                BASE + "/reader/api/0/rename-tag",
-                Map.of("s", "user/-/label/unique-source", "dest", "user/-/label/duplicate-name", "T", token));
+        Response ambiguousSource =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/rename-tag",
+                        Map.of("s", "user/-/label/duplicate-name", "dest", "user/-/label/new-name", "T", token));
+        Response ambiguousDestination =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/rename-tag",
+                        Map.of("s", "user/-/label/unique-source", "dest", "user/-/label/duplicate-name", "T", token));
 
         Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, ambiguousSource.statusCode());
         Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, ambiguousDestination.statusCode());

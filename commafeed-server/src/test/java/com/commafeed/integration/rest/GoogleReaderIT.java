@@ -302,20 +302,12 @@ class GoogleReaderIT extends BaseIT {
 
         client.postForm(
                 BASE + "/reader/api/0/rename-tag",
-                Map.of(
-                        "s",
-                        "user/-/label/source-category",
-                        "dest",
-                        "user/-/label/destination-category",
-                        "T",
-                        token));
+                Map.of("s", "user/-/label/source-category", "dest", "user/-/label/destination-category", "T", token));
 
         TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
         Assertions.assertEquals(
                 1,
-                tagList.getTags().stream()
-                        .filter(t -> t.getId().equals("user/-/label/destination-category"))
-                        .count());
+                tagList.getTags().stream().filter(t -> t.getId().equals("user/-/label/destination-category")).count());
         Assertions.assertFalse(
                 tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/source-category")));
     }

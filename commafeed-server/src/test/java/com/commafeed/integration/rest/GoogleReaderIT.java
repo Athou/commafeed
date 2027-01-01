@@ -413,8 +413,9 @@ class GoogleReaderIT extends BaseIT {
         createCategory("duplicate-name", parentId);
         String token = client.get(BASE + "/reader/api/0/token").asString();
 
-        Response response = client.postFormResponse(
-                BASE + "/reader/api/0/disable-tag", Map.of("s", "user/-/label/duplicate-name", "T", token));
+        Response response =
+                client.postFormResponse(
+                        BASE + "/reader/api/0/disable-tag", Map.of("s", "user/-/label/duplicate-name", "T", token));
 
         Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
         TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);

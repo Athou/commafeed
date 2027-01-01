@@ -20,7 +20,7 @@ interface FormData extends ProfileModificationRequest {
 
 export function ProfileSettings() {
     const profile = useAppSelector(state => state.user.profile)
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const dispatch = useAppDispatch()
     const { _ } = useLingui()
     const validationRules = useValidationRules()

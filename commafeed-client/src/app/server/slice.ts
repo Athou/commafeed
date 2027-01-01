@@ -1,9 +1,10 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import { reloadServerInfos } from "@/app/server/thunks"
-import type { ServerInfo } from "@/app/types"
+import { reloadPrivateServerInfos, reloadPublicServerInfos } from "@/app/server/thunks"
+import type { PrivateServerInfo, PublicServerInfo } from "@/app/types"
 
 interface ServerState {
-    serverInfos?: ServerInfo
+    publicServerInfos?: PublicServerInfo
+    privateServerInfos?: PrivateServerInfo
     webSocketConnected: boolean
 }
 
@@ -20,8 +21,11 @@ export const serverSlice = createSlice({
         },
     },
     extraReducers: builder => {
-        builder.addCase(reloadServerInfos.fulfilled, (state, action) => {
-            state.serverInfos = action.payload
+        builder.addCase(reloadPublicServerInfos.fulfilled, (state, action) => {
+            state.publicServerInfos = action.payload
+        })
+        builder.addCase(reloadPrivateServerInfos.fulfilled, (state, action) => {
+            state.privateServerInfos = action.payload
         })
     },
 })

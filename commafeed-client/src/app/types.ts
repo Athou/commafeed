@@ -225,22 +225,25 @@ export interface InitialSetupRequest {
     email?: string
 }
 
-export interface ServerInfo {
-    announcement?: string
-    version: string
-    gitCommit: string
+export interface PublicServerInfo {
     allowRegistrations: boolean
     emailAddressRequired: boolean
     smtpEnabled: boolean
     demoAccountEnabled: boolean
+    initialSetupRequired: boolean
+    minimumPasswordLength: number
+    oidcEnabled: boolean
+}
+
+export interface PrivateServerInfo {
+    announcement?: string
+    version: string
+    gitCommit: string
     websocketEnabled: boolean
     websocketPingInterval: number
     treeReloadInterval: number
     forceRefreshCooldownDuration: number
-    initialSetupRequired: boolean
-    minimumPasswordLength: number
     pushNotificationsEnabled: boolean
-    oidcEnabled: boolean
 }
 
 export interface SharingSettings {

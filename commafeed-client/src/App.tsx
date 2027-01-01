@@ -9,7 +9,7 @@ import { HashRouter, Navigate, Route, Routes, useNavigate } from "react-router-d
 import { Constants } from "@/app/constants"
 import { redirectTo } from "@/app/redirect/slice"
 import { redirectToInitialSetup } from "@/app/redirect/thunks"
-import { reloadServerInfos } from "@/app/server/thunks"
+import { reloadPublicServerInfos } from "@/app/server/thunks"
 import { useAppDispatch, useAppSelector } from "@/app/store"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { Header } from "@/components/header/Header"
@@ -120,7 +120,7 @@ function AppRoutes() {
 }
 
 function InitialSetupHandler() {
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const dispatch = useAppDispatch()
     useEffect(() => {
         if (serverInfos?.initialSetupRequired) {
@@ -151,7 +151,7 @@ export function App() {
     const dispatch = useAppDispatch()
 
     useEffect(() => {
-        dispatch(reloadServerInfos())
+        dispatch(reloadPublicServerInfos())
     }, [dispatch])
 
     return (

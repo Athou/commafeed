@@ -8,6 +8,7 @@ import { useSwipeable } from "react-swipeable"
 import Tinycon from "tinycon"
 import { Constants } from "@/app/constants"
 import { redirectToAdd, redirectToRootCategory } from "@/app/redirect/thunks"
+import { reloadPrivateServerInfos } from "@/app/server/thunks"
 import { useAppDispatch, useAppSelector } from "@/app/store"
 import { setMobileMenuOpen } from "@/app/tree/slice"
 import { reloadTree } from "@/app/tree/thunks"
@@ -155,7 +156,7 @@ export default function Layout(props: Readonly<LayoutProps>) {
     const disablePullToRefresh = useAppSelector(state => state.user.settings?.disablePullToRefresh)
     const mobileMenuOpen = useAppSelector(state => state.tree.mobileMenuOpen)
     const webSocketConnected = useAppSelector(state => state.server.webSocketConnected)
-    const treeReloadInterval = useAppSelector(state => state.server.serverInfos?.treeReloadInterval)
+    const treeReloadInterval = useAppSelector(state => state.server.privateServerInfos?.treeReloadInterval)
     const mobileFooter = useAppSelector(state => state.user.settings?.mobileFooter)
     const sidebarWidth = useAppSelector(state => state.user.localSettings.sidebarWidth)
     const headerInFooter = mobile && !isBrowserExtensionPopup && mobileFooter
@@ -171,6 +172,7 @@ export default function Layout(props: Readonly<LayoutProps>) {
 
     useEffect(() => {
         // load initial data
+        dispatch(reloadPrivateServerInfos())
         dispatch(reloadSettings())
         dispatch(reloadProfile())
         dispatch(reloadTree())

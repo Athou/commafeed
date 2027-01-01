@@ -23,10 +23,11 @@ import type {
     MultipleMarkRequest,
     PasswordResetConfirmationRequest,
     PasswordResetRequest,
+    PrivateServerInfo,
     ProfileModificationRequest,
+    PublicServerInfo,
     PushNotificationSettings,
     RegistrationRequest,
-    ServerInfo,
     Settings,
     StarRequest,
     SubscribeRequest,
@@ -122,7 +123,8 @@ export const client = {
         deleteProfile: async () => await axiosInstance.post("user/profile/deleteAccount"),
     },
     server: {
-        getServerInfos: async () => await axiosInstance.get<ServerInfo>("server/get"),
+        getPublicServerInfos: async () => await axiosInstance.get<PublicServerInfo>("server/get"),
+        getPrivateServerInfos: async () => await axiosInstance.get<PrivateServerInfo>("server/getPrivate"),
     },
     admin: {
         getAllUsers: async () => await axiosInstance.get<UserModel[]>("admin/user/getAll"),

@@ -18,8 +18,8 @@ const handleMessage = (dispatch: AppDispatch, message: string) => {
 }
 
 export const useWebSocket = () => {
-    const websocketEnabled = useAppSelector(state => state.server.serverInfos?.websocketEnabled)
-    const websocketPingInterval = useAppSelector(state => state.server.serverInfos?.websocketPingInterval)
+    const websocketEnabled = useAppSelector(state => state.server.privateServerInfos?.websocketEnabled)
+    const websocketPingInterval = useAppSelector(state => state.server.privateServerInfos?.websocketPingInterval)
     const dispatch = useAppDispatch()
 
     useEffect(() => {

@@ -15,7 +15,7 @@ import { Alert } from "@/components/Alert"
 
 export function PushNotificationSettings() {
     const notificationSettings = useAppSelector(state => state.user.settings?.pushNotificationSettings)
-    const pushNotificationsEnabled = useAppSelector(state => state.server.serverInfos?.pushNotificationsEnabled)
+    const pushNotificationsEnabled = useAppSelector(state => state.server.privateServerInfos?.pushNotificationsEnabled)
     const { _ } = useLingui()
     const dispatch = useAppDispatch()
 

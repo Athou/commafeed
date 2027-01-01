@@ -1,7 +1,7 @@
 package com.commafeed.integration.servlet;
 
 import com.commafeed.TestConstants;
-import com.commafeed.frontend.model.ServerInfo;
+import com.commafeed.frontend.model.PublicServerInfo;
 import com.commafeed.frontend.model.UserModel;
 import com.commafeed.security.mechanism.ApiKeyAuthenticationMechanism;
 
@@ -26,13 +26,13 @@ class OidcLoginIT extends BaseOidcIT {
 
     @Test
     void oidcEnabledInServerInfo() {
-        ServerInfo info =
+        PublicServerInfo info =
                 RestAssured.given()
                         .get("rest/server/get")
                         .then()
                         .statusCode(HttpStatus.SC_OK)
                         .extract()
-                        .as(ServerInfo.class);
+                        .as(PublicServerInfo.class);
         Assertions.assertTrue(info.isOidcEnabled());
     }
 

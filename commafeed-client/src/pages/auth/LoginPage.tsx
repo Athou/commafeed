@@ -25,7 +25,7 @@ import { Alert } from "@/components/Alert"
 import { PageTitle } from "@/pages/PageTitle"
 
 export function LoginPage() {
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const dispatch = useAppDispatch()
     const { _ } = useLingui()
 

@@ -13,7 +13,7 @@ const sha256Hex = async (input: string | undefined) => {
 }
 
 export function AnnouncementDialog() {
-    const announcement = useAppSelector(state => state.server.serverInfos?.announcement)
+    const announcement = useAppSelector(state => state.server.privateServerInfos?.announcement)
     const announcementHash = useAsync(sha256Hex, [announcement]).result
     const existingAnnouncementHash = useAppSelector(state => state.user.localSettings.announcementHash)
     const dispatch = useAppDispatch()

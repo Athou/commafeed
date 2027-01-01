@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { useAppSelector } from "@/app/store"
 
 export const ReceivePushNotificationsChechbox = (props: CheckboxProps) => {
-    const pushNotificationsEnabled = useAppSelector(state => state.server.serverInfos?.pushNotificationsEnabled)
+    const pushNotificationsEnabled = useAppSelector(state => state.server.privateServerInfos?.pushNotificationsEnabled)
     const pushNotificationsConfigured = useAppSelector(state => !!state.user.settings?.pushNotificationSettings.type)
 
     const disabled = !pushNotificationsEnabled || !pushNotificationsConfigured

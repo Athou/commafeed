@@ -32,7 +32,7 @@ import { PageTitle } from "./PageTitle"
 const iconSize = 18
 
 export function WelcomePage() {
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const { colorScheme } = useMantineColorScheme()
     const dispatch = useAppDispatch()
     const image = colorScheme === "light" ? welcomePageLight : welcomePageDark
@@ -103,7 +103,7 @@ function Header() {
 }
 
 function Buttons() {
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const { colorScheme, toggleColorScheme } = useMantineColorScheme()
     const { isBrowserExtensionPopup, openSettingsPage } = useBrowserExtension()
     const dispatch = useAppDispatch()

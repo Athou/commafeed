@@ -26,7 +26,7 @@ import { useValidationRules } from "@/hooks/useValidationRules"
 import { PageTitle } from "@/pages/PageTitle"
 
 export function RegistrationPage() {
-    const serverInfos = useAppSelector(state => state.server.serverInfos)
+    const serverInfos = useAppSelector(state => state.server.publicServerInfos)
     const dispatch = useAppDispatch()
     const { _ } = useLingui()
     const validationRules = useValidationRules()

@@ -115,7 +115,9 @@ export function ProfileMenu(props: Readonly<ProfileMenuProps>) {
     const profile = useAppSelector(state => state.user.profile)
     const admin = useAppSelector(state => state.user.profile?.admin)
     const viewMode = useAppSelector(state => state.user.localSettings.viewMode)
-    const forceRefreshCooldownDuration = useAppSelector(state => state.server.serverInfos?.forceRefreshCooldownDuration)
+    const forceRefreshCooldownDuration = useAppSelector(
+        state => state.server.privateServerInfos?.forceRefreshCooldownDuration
+    )
     const fontSizePercentage = useAppSelector(state => state.user.localSettings.fontSizePercentage)
     const dispatch = useAppDispatch()
     const { colorScheme, setColorScheme } = useMantineColorScheme()

@@ -9,18 +9,10 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import java.io.Serializable;
 
 @SuppressWarnings("serial")
-@Schema(description = "Server infos")
+@Schema(description = "Server infos available to everyone, including anonymous users")
 @Data
 @RegisterForReflection
-public class ServerInfo implements Serializable {
-
-    @Schema private String announcement;
-
-    @Schema(required = true)
-    private String version;
-
-    @Schema(required = true)
-    private String gitCommit;
+public class PublicServerInfo implements Serializable {
 
     @Schema(required = true)
     private boolean allowRegistrations;
@@ -35,25 +27,10 @@ public class ServerInfo implements Serializable {
     private boolean demoAccountEnabled;
 
     @Schema(required = true)
-    private boolean websocketEnabled;
-
-    @Schema(required = true)
-    private long websocketPingInterval;
-
-    @Schema(required = true)
-    private long treeReloadInterval;
-
-    @Schema(required = true)
-    private long forceRefreshCooldownDuration;
-
-    @Schema(required = true)
     private boolean initialSetupRequired;
 
     @Schema(required = true)
     private int minimumPasswordLength;
-
-    @Schema(required = true)
-    private boolean pushNotificationsEnabled;
 
     @Schema(required = true)
     private boolean oidcEnabled;

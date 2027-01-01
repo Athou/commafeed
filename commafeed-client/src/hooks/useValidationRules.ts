@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react"
 import { useAppSelector } from "@/app/store"
 
 export function useValidationRules() {
-    const minimumPasswordLength = useAppSelector(state => state.server.serverInfos?.minimumPasswordLength)
+    const minimumPasswordLength = useAppSelector(state => state.server.publicServerInfos?.minimumPasswordLength)
     const { _ } = useLingui()
 
     return {

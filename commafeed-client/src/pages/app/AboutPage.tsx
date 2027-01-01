@@ -76,8 +76,8 @@ function NextUnreadBookmarklet() {
 }
 
 export function AboutPage() {
-    const version = useAppSelector(state => state.server.serverInfos?.version)
-    const revision = useAppSelector(state => state.server.serverInfos?.gitCommit)
+    const version = useAppSelector(state => state.server.privateServerInfos?.version)
+    const revision = useAppSelector(state => state.server.privateServerInfos?.gitCommit)
     const { isBrowserExtensionInstalled, browserExtensionVersion, isBrowserExtensionInstallable } =
         useBrowserExtension()
     const dispatch = useAppDispatch()

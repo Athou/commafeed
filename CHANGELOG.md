@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.1.0]
+
+- The `/rest/server/get` API endpoint is public and now only returns the information needed by anonymous users. The
+  following fields have moved to the new `/rest/server/getPrivate` endpoint, which requires authentication:
+  `announcement`, `version`, `gitCommit`, `websocketEnabled`, `websocketPingInterval`, `treeReloadInterval`,
+  `forceRefreshCooldownDuration` and `pushNotificationsEnabled`
+
 ## [8.0.0]
 
 - CommaFeed is now distributed as a single package that supports all databases (H2, PostgreSQL, MySQL
@@ -21,6 +28,7 @@
     - H2 users who customized the database location or credentials need to rename `quarkus.datasource.jdbc.url`,
       `quarkus.datasource.username` and `quarkus.datasource.password` to `quarkus.datasource.h2.jdbc.url`,
       `quarkus.datasource.h2.username` and `quarkus.datasource.h2.password`
+
 ## [7.7.2]
 
 - Security: prevent stored XSS through SVG favicons. Favicons are now served with headers that prevent them from running

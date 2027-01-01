@@ -316,8 +316,7 @@ class GoogleReaderIT extends BaseIT {
         Assertions.assertTrue(
                 tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/" + longestName)));
         Assertions.assertEquals(
-                2,
-                tagList.getTags().stream().filter(t -> t.getId().startsWith("user/-/label/")).count());
+                2, tagList.getTags().stream().filter(t -> t.getId().startsWith("user/-/label/")).count());
     }
 
     @Test

@@ -1,8 +1,10 @@
 package com.commafeed.integration.rest;
 
 import com.commafeed.TestConstants;
+import com.commafeed.frontend.model.Category;
 import com.commafeed.frontend.model.Entry;
 import com.commafeed.frontend.model.UserModel;
+import com.commafeed.frontend.model.request.AddCategoryRequest;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.ItemRefs;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.StreamContents;
 import com.commafeed.frontend.resource.googlereader.GoogleReaderModel.SubscriptionList;
@@ -313,6 +315,118 @@ class GoogleReaderIT extends BaseIT {
     }
 
     @Test
+    void renameTagOntoExistingTagMergesSubscriptionsAndChildren() {
+        String sourceId = createCategory("source-category");
+        createCategory("destination-category");
+        createCategory("source-child", sourceId);
+        subscribe(getFeedUrl(), sourceId);
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        client.postForm(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/source-category", "dest", "user/-/label/destination-category", "T", token));
+
+        Category root = getRootCategory();
+        Assertions.assertEquals(1, root.getChildren().size());
+        Category destination = root.getChildren().getFirst();
+        Assertions.assertEquals("destination-category", destination.getName());
+        Assertions.assertEquals(1, destination.getFeeds().size());
+        Assertions.assertEquals(1, destination.getChildren().size());
+        Assertions.assertEquals("source-child", destination.getChildren().getFirst().getName());
+    }
+
+    @Test
+    void renameTagOntoChildCategoryIsRejected() {
+        String parentId = createCategory("parent-category");
+        createCategory("child-category", parentId);
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        Response response = client.postFormResponse(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/parent-category", "dest", "user/-/label/child-category", "T", token));
+
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
+        Category root = getRootCategory();
+        Assertions.assertEquals(1, root.getChildren().size());
+        Assertions.assertEquals("parent-category", root.getChildren().getFirst().getName());
+        Assertions.assertEquals(1, root.getChildren().getFirst().getChildren().size());
+        Assertions.assertEquals("child-category", root.getChildren().getFirst().getChildren().getFirst().getName());
+    }
+
+    @Test
+    void renameTagOntoGrandchildCategoryIsRejected() {
+        String parentId = createCategory("parent-category");
+        String childId = createCategory("child-category", parentId);
+        createCategory("grandchild-category", childId);
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        Response response = client.postFormResponse(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/parent-category", "dest", "user/-/label/grandchild-category", "T", token));
+
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
+        Category parent = getRootCategory().getChildren().getFirst();
+        Assertions.assertEquals("parent-category", parent.getName());
+        Assertions.assertEquals("child-category", parent.getChildren().getFirst().getName());
+        Assertions.assertEquals(
+                "grandchild-category", parent.getChildren().getFirst().getChildren().getFirst().getName());
+    }
+
+    @Test
+    void renameTagWithAmbiguousNameIsRejected() {
+        createCategory("duplicate-name");
+        String parentId = createCategory("parent-category");
+        createCategory("duplicate-name", parentId);
+        createCategory("unique-source");
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        Response ambiguousSource = client.postFormResponse(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/duplicate-name", "dest", "user/-/label/new-name", "T", token));
+        Response ambiguousDestination = client.postFormResponse(
+                BASE + "/reader/api/0/rename-tag",
+                Map.of("s", "user/-/label/unique-source", "dest", "user/-/label/duplicate-name", "T", token));
+
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, ambiguousSource.statusCode());
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, ambiguousDestination.statusCode());
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertEquals(
+                2, tagList.getTags().stream().filter(t -> t.getId().equals("user/-/label/duplicate-name")).count());
+        Assertions.assertTrue(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/unique-source")));
+        Assertions.assertFalse(tagList.getTags().stream().anyMatch(t -> t.getId().equals("user/-/label/new-name")));
+    }
+
+    @Test
+    void disableTagWithAmbiguousNameIsRejected() {
+        createCategory("duplicate-name");
+        String parentId = createCategory("parent-category");
+        createCategory("duplicate-name", parentId);
+        String token = client.get(BASE + "/reader/api/0/token").asString();
+
+        Response response = client.postFormResponse(
+                BASE + "/reader/api/0/disable-tag", Map.of("s", "user/-/label/duplicate-name", "T", token));
+
+        Assertions.assertEquals(HttpStatus.SC_BAD_REQUEST, response.statusCode());
+        TagList tagList = client.get(BASE + "/reader/api/0/tag/list").as(TagList.class);
+        Assertions.assertEquals(
+                2, tagList.getTags().stream().filter(t -> t.getId().equals("user/-/label/duplicate-name")).count());
+    }
+
+    private String createCategory(String name, String parentId) {
+        AddCategoryRequest request = new AddCategoryRequest();
+        request.setName(name);
+        request.setParentId(parentId);
+        return RestAssured.given()
+                .body(request)
+                .contentType(ContentType.JSON)
+                .post("rest/category/add")
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .extract()
+                .as(String.class);
+    }
+
+    @Test
     void disableTag() {
         createCategory("to-disable");
         createCategory("to-keep");
@@ -336,9 +450,13 @@ class GoogleReaderIT extends BaseIT {
         }
 
         void postForm(String path, Map<String, ?> form) {
+            postFormResponse(path, form).then().statusCode(HttpStatus.SC_OK);
+        }
+
+        Response postFormResponse(String path, Map<String, ?> form) {
             RequestSpecification spec = given();
             form.forEach(spec::formParam);
-            spec.post(path).then().statusCode(HttpStatus.SC_OK);
+            return spec.post(path);
         }
     }
 }

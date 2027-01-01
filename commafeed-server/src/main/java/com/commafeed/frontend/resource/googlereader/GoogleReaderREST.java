@@ -223,6 +223,100 @@ public class GoogleReaderREST {
         return resp;
     }
 
+    @POST
+    @Path("/reader/api/0/rename-tag")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Transactional
+    @Operation(hidden = true)
+    public Response renameTag(
+            @FormParam("s") String source, @FormParam("dest") String destination, @FormParam("T") String token) {
+        User user = currentUser();
+        if (!validToken(user, token)) {
+            return Response.status(Status.UNAUTHORIZED).build();
+        }
+
+        String sourceName = labelName(source);
+        String destinationName = labelName(destination);
+        if (StringUtils.isBlank(sourceName) || StringUtils.isBlank(destinationName)) {
+            return Response.status(Status.BAD_REQUEST).build();
+        }
+        destinationName = FeedUtils.truncate(destinationName, 128);
+
+        FeedCategory category = findCategoryByName(user, sourceName);
+        if (category == null) {
+            return Response.status(Status.NOT_FOUND).build();
+        }
+        if (sourceName.equals(destinationName)) {
+            return Response.ok("OK").build();
+        }
+
+        FeedCategory existing = findCategoryByName(user, destinationName);
+        if (existing == null) {
+            category.setName(destinationName);
+        } else {
+            // renaming onto an existing folder merges into it, like other Google Reader
+            // implementations: subscriptions and child categories move over, then the
+            // now empty source category is removed
+            for (FeedSubscription sub : feedSubscriptionDAO.findByCategory(user, category)) {
+                sub.setCategory(existing);
+            }
+            for (FeedCategory child : feedCategoryDAO.findAllChildrenCategories(user, category)) {
+                if (!child.getId().equals(category.getId())
+                        && child.getParent() != null
+                        && child.getParent().getId().equals(category.getId())) {
+                    child.setParent(existing);
+                }
+            }
+            feedCategoryDAO.delete(category);
+        }
+
+        return Response.ok("OK").build();
+    }
+
+    @POST
+    @Path("/reader/api/0/disable-tag")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Transactional
+    @Operation(hidden = true)
+    public Response disableTag(@FormParam("s") List<String> sources, @FormParam("T") String token) {
+        User user = currentUser();
+        if (!validToken(user, token)) {
+            return Response.status(Status.UNAUTHORIZED).build();
+        }
+        if (sources == null) {
+            return Response.status(Status.BAD_REQUEST).build();
+        }
+
+        for (String source : sources) {
+            String name = labelName(source);
+            if (StringUtils.isBlank(name)) {
+                continue;
+            }
+            FeedCategory category = findCategoryByName(user, name);
+            if (category == null) {
+                continue;
+            }
+            // same semantics as deleting a category in the native API: subscriptions
+            // become uncategorised and child categories move to the root, nothing is
+            // unsubscribed
+            for (FeedSubscription sub : feedSubscriptionDAO.findByCategory(user, category)) {
+                sub.setCategory(null);
+            }
+            for (FeedCategory child : feedCategoryDAO.findAllChildrenCategories(user, category)) {
+                if (!child.getId().equals(category.getId())
+                        && child.getParent() != null
+                        && child.getParent().getId().equals(category.getId())) {
+                    child.setParent(null);
+                }
+            }
+            feedCategoryDAO.delete(category);
+        }
+
+        return Response.ok("OK").build();
+    }
+
     @GET
     @Path("/reader/api/0/unread-count")
     @Transactional
@@ -685,6 +779,15 @@ public class GoogleReaderREST {
             feedCategoryDAO.persist(category);
         }
         return category;
+    }
+
+    private String labelName(String labelParam) {
+        if (StringUtils.isBlank(labelParam)) {
+            return null;
+        }
+        GoogleReaderStreamId parsed = GoogleReaderStreamId.parse(labelParam);
+        // clients send "user/-/label/<name>", but accept a plain name as well
+        return parsed.type() == GoogleReaderStreamId.Type.LABEL ? parsed.value() : labelParam.trim();
     }
 
     private FeedCategory findCategoryByName(User user, String name) {

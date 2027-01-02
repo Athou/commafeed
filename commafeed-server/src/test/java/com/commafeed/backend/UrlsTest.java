@@ -3,45 +3,83 @@ package com.commafeed.backend;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 class UrlsTest {
 
     @Test
-    void testNormalization() {
-        String urla1 = "http://example.com/hello?a=1&b=2";
-        String urla2 = "http://www.example.com/hello?a=1&b=2";
-        String urla3 = "http://EXAmPLe.com/HELLo?a=1&b=2";
-        String urla4 = "http://example.com/hello?b=2&a=1";
-        String urla5 = "https://example.com/hello?a=1&b=2";
+    void testNormalizationMergesEquivalentUrls() {
+        String expected = "http://example.com/feed";
+        Assertions.assertEquals(expected, Urls.normalize("http://example.com/feed"));
+        Assertions.assertEquals(expected, Urls.normalize("https://example.com/feed"));
+        Assertions.assertEquals(expected, Urls.normalize("http://www.example.com/feed"));
+        Assertions.assertEquals(expected, Urls.normalize("http://EXAmPLe.com/FEed"));
+        Assertions.assertEquals(expected, Urls.normalize("http://example.com/feed/"));
+        Assertions.assertEquals(expected, Urls.normalize("http://example.com/feed#fragment"));
+        Assertions.assertEquals(expected, Urls.normalize("http://example.com:80/feed"));
+        Assertions.assertEquals(expected, Urls.normalize("https://example.com:443/feed"));
+        Assertions.assertEquals(expected, Urls.normalize("http://example.com/a/..//feed"));
 
-        String urlb1 =
-                "http://ftr.fivefilters.org/makefulltextfeed.php?url=http%3A%2F%2Ffeeds.howtogeek.com%2FHowToGeek&max=10&summary=1";
-        String urlb2 =
-                "http://ftr.fivefilters.org/makefulltextfeed.php?url=http://feeds.howtogeek.com/HowToGeek&max=10&summary=1";
+        // root path
+        Assertions.assertEquals("http://example.com", Urls.normalize("http://example.com"));
+        Assertions.assertEquals("http://example.com", Urls.normalize("http://example.com/"));
 
-        String urlc1 = "http://feeds.feedburner.com/Frandroid";
-        String urlc2 = "http://feeds2.feedburner.com/frandroid";
-        String urlc3 = "http://feedproxy.google.com/frandroid";
-        String urlc4 = "http://feeds.feedburner.com/Frandroid/";
-        String urlc5 = "http://feeds.feedburner.com/Frandroid?format=rss";
+        // query parameters
+        String expectedWithQuery = "http://example.com/feed?a=1&b=2";
+        Assertions.assertEquals(expectedWithQuery, Urls.normalize("http://example.com/feed?a=1&b=2"));
+        Assertions.assertEquals(expectedWithQuery, Urls.normalize("http://example.com/feed?b=2&a=1"));
+        Assertions.assertEquals(expectedWithQuery, Urls.normalize("http://example.com/feed/?a=1&b=2"));
 
-        String urld1 =
-                "http://fivefilters.org/content-only/makefulltextfeed.php?url=http://feeds.feedburner.com/Frandroid";
-        String urld2 =
-                "http://fivefilters.org/content-only/makefulltextfeed.php?url=http://feeds2.feedburner.com/Frandroid";
+        // percent-encoding
+        String expectedWithUrlInQuery = "http://example.com/feed?max=10&url=http://other.com/feed";
+        Assertions.assertEquals(
+                expectedWithUrlInQuery,
+                Urls.normalize("http://example.com/feed?url=http%3A%2F%2Fother.com%2Ffeed&max=10"));
+        Assertions.assertEquals(
+                expectedWithUrlInQuery, Urls.normalize("http://example.com/feed?url=http://other.com/feed&max=10"));
+    }
 
-        Assertions.assertEquals(Urls.normalize(urla1), Urls.normalize(urla2));
-        Assertions.assertEquals(Urls.normalize(urla1), Urls.normalize(urla3));
-        Assertions.assertEquals(Urls.normalize(urla1), Urls.normalize(urla4));
-        Assertions.assertEquals(Urls.normalize(urla1), Urls.normalize(urla5));
+    @Test
+    void testNormalizationMergesFeedburnerUrls() {
+        String expected = "http://feeds.feedburner.com/frandroid";
+        Assertions.assertEquals(expected, Urls.normalize("http://feeds.feedburner.com/Frandroid"));
+        Assertions.assertEquals(expected, Urls.normalize("http://feeds2.feedburner.com/frandroid"));
+        Assertions.assertEquals(expected, Urls.normalize("http://feedproxy.google.com/frandroid"));
+        Assertions.assertEquals(expected, Urls.normalize("http://feeds.feedburner.com/Frandroid/"));
+        Assertions.assertEquals(expected, Urls.normalize("http://feeds.feedburner.com/Frandroid?format=rss"));
+    }
 
-        Assertions.assertEquals(Urls.normalize(urlb1), Urls.normalize(urlb2));
+    @Test
+    void testNormalizationIgnoresFeedburnerInQuery() {
+        Assertions.assertEquals(
+                "http://example.com/feed?url=http://feeds.feedburner.com/frandroid",
+                Urls.normalize("http://example.com/feed?url=http://feeds.feedburner.com/Frandroid"));
+        Assertions.assertEquals(
+                "http://example.com/feed?url=http://feeds2.feedburner.com/frandroid",
+                Urls.normalize("http://example.com/feed?url=http://feeds2.feedburner.com/Frandroid"));
+    }
 
-        Assertions.assertEquals(Urls.normalize(urlc1), Urls.normalize(urlc2));
-        Assertions.assertEquals(Urls.normalize(urlc1), Urls.normalize(urlc3));
-        Assertions.assertEquals(Urls.normalize(urlc1), Urls.normalize(urlc4));
-        Assertions.assertEquals(Urls.normalize(urlc1), Urls.normalize(urlc5));
+    @Test
+    void testNormalizationKeepsDifferentUrlsDistinct() {
+        List<String> urls =
+                List.of(
+                        "http://example.com/feed",
+                        "http://example.com/other",
+                        "http://example.com/feed/other",
+                        "http://example.org/feed",
+                        "http://blog.example.com/feed",
+                        "http://example.com:8080/feed",
+                        "http://example.com/feed?a=1",
+                        "http://example.com/feed?a=2",
+                        "http://example.com/feed?a=1&b=2",
+                        "http://example.com/feed?token=0123456789abcdef",
+                        "http://example.com/feed?token=fedcba9876543210");
+        Assertions.assertEquals(urls.size(), urls.stream().map(Urls::normalize).distinct().count());
+    }
 
-        Assertions.assertNotEquals(Urls.normalize(urld1), Urls.normalize(urld2));
+    @Test
+    void testNormalizationOfNull() {
+        Assertions.assertNull(Urls.normalize(null));
     }
 
     @Test
@@ -60,6 +98,27 @@ class UrlsTest {
         Assertions.assertNotEquals(Urls.normalize(userA), Urls.normalize(userAHttp));
         Assertions.assertNotEquals(Urls.normalize(userA), Urls.normalize(userB));
         Assertions.assertNotEquals(Urls.normalize(noCredentials), Urls.normalize(usernameOnly));
+    }
+
+    @Test
+    void testNormalizationKeepsUrlsWithSessionIdsDistinct() {
+        String noSession = "https://private.example/feed.xml";
+        List<String> urls =
+                List.of(
+                        noSession,
+                        "https://private.example/feed.xml?sid=0123456789abcdef",
+                        "https://private.example/feed.xml?sid=fedcba9876543210",
+                        "https://private.example/feed.xml?sessionid=0123456789abcdef",
+                        "https://private.example/feed.xml?phpsessid=0123456789abcdef",
+                        "https://private.example/feed.xml?jsessionid=0123456789abcdef",
+                        "https://private.example/feed.xml?aspsessionidabcdefgh=0123456789abcdef",
+                        "https://private.example/feed.xml?cfid=12&cftoken=0123-abcd",
+                        "https://private.example/feed.xml;jsessionid=0123456789abcdef0123456789abcdef");
+        Assertions.assertEquals(urls.size(), urls.stream().map(Urls::normalize).distinct().count());
+
+        Assertions.assertNotEquals(
+                Urls.normalize("https://private.example/feed.aspx"),
+                Urls.normalize("https://private.example/(S(0123456789abcdefghijklmn))/feed.aspx"));
     }
 
     @Test

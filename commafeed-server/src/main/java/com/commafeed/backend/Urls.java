@@ -98,7 +98,9 @@ public class Urls {
             return url;
         }
 
-        Canonicalizer.AGGRESSIVE.canonicalize(parsedUrl);
+        Canonicalizer.SEMANTIC.canonicalize(parsedUrl);
+        parsedUrl.setPath(removeTrailingSlash(parsedUrl.getPath()));
+
         String normalized = parsedUrl.toString();
         if (normalized == null) {
             normalized = url;

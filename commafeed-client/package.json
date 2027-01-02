@@ -17,7 +17,7 @@
     },
     "dependencies": {
         "@emotion/react": "11.14.0",
-        "@fontsource/open-sans": "6.0.1",
+        "@fontsource/open-sans": "6.0.2",
         "@lingui/core": "6.13.0",
         "@lingui/react": "6.13.0",
         "@mantine/core": "9.9.3",

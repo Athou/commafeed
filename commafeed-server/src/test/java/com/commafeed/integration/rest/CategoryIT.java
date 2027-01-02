@@ -27,14 +27,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.xml.sax.InputSource;
 
 import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 
 @QuarkusTest
@@ -271,6 +277,42 @@ class CategoryIT extends BaseIT {
                     .then()
                     .statusCode(200);
             Assertions.assertTrue(getCategoryEntries(categoryId).getEntries().stream().allMatch(Entry::isRead));
+        }
+
+        @RepeatedTest(5)
+        void concurrentRequests() throws Exception {
+            Long subscriptionId = subscribeAndWaitForEntries(getFeedUrl());
+
+            MarkRequest markAllRequest = new MarkRequest();
+            markAllRequest.setId(CategoryREST.ALL);
+            markAllRequest.setRead(true);
+
+            MarkRequest markEntryRequest = new MarkRequest();
+            markEntryRequest.setId(getFeedEntries(subscriptionId).getEntries().getFirst().getId());
+            markEntryRequest.setRead(true);
+
+            int threads = 8;
+            CyclicBarrier barrier = new CyclicBarrier(threads);
+            List<Future<Integer>> statusCodes = new ArrayList<>();
+            try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
+                for (int i = 0; i < threads; i++) {
+                    boolean markAll = i % 2 == 0;
+                    statusCodes.add(
+                            executor.submit(() -> {
+                                barrier.await();
+                                return RestAssured.given()
+                                        .body(markAll ? markAllRequest : markEntryRequest)
+                                        .contentType(ContentType.JSON)
+                                        .post(markAll ? "rest/category/mark" : "rest/entry/mark")
+                                        .statusCode();
+                            }));
+                }
+            }
+
+            for (Future<Integer> statusCode : statusCodes) {
+                Assertions.assertEquals(HttpStatus.SC_OK, statusCode.get());
+            }
+            Assertions.assertTrue(getCategoryEntries(CategoryREST.ALL).getEntries().stream().allMatch(Entry::isRead));
         }
 
         @ParameterizedTest

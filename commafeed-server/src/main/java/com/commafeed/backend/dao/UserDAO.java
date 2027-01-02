@@ -6,6 +6,7 @@ import com.commafeed.backend.model.User_;
 
 import jakarta.inject.Singleton;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.metamodel.SingularAttribute;
 
 import org.apache.commons.lang3.StringUtils;
@@ -70,5 +71,12 @@ public class UserDAO extends GenericDAO<User> {
                             }
                         })
                 .getSingleResult();
+    }
+
+    /**
+     * Blocks until no other transaction holds the lock for this user. The lock is released when the transaction ends.
+     */
+    public void lock(User user) {
+        getEntityManager().lock(user, LockModeType.PESSIMISTIC_WRITE);
     }
 }

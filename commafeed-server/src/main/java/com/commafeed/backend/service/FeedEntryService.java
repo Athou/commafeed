@@ -4,6 +4,7 @@ import com.commafeed.backend.Digests;
 import com.commafeed.backend.dao.FeedEntryDAO;
 import com.commafeed.backend.dao.FeedEntryStatusDAO;
 import com.commafeed.backend.dao.FeedSubscriptionDAO;
+import com.commafeed.backend.dao.UserDAO;
 import com.commafeed.backend.feed.FeedEntryKeyword;
 import com.commafeed.backend.feed.FeedUtils;
 import com.commafeed.backend.feed.parser.FeedParserResult.Entry;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 @Singleton
 public class FeedEntryService {
 
+    private final UserDAO userDAO;
     private final FeedSubscriptionDAO feedSubscriptionDAO;
     private final FeedEntryDAO feedEntryDAO;
     private final FeedEntryStatusDAO feedEntryStatusDAO;
@@ -88,6 +90,7 @@ public class FeedEntryService {
             return;
         }
 
+        lockStatuses(user);
         FeedEntryStatus status = feedEntryStatusDAO.getStatus(user, sub, entry);
         if (status.isMarkable()) {
             status.setRead(read);
@@ -106,6 +109,7 @@ public class FeedEntryService {
             return;
         }
 
+        lockStatuses(user);
         FeedEntryStatus status = feedEntryStatusDAO.getStatus(user, sub, entry);
         status.setStarred(starred);
         feedEntryStatusDAO.merge(status);
@@ -118,6 +122,7 @@ public class FeedEntryService {
             Instant insertedBefore,
             List<FeedEntryKeyword> keywords,
             String tag) {
+        lockStatuses(user);
         List<FeedEntryStatus> statuses =
                 feedEntryStatusDAO.findBySubscriptions(
                         user, subscriptions, true, keywords, null, -1, -1, null, false, tag, null, null);
@@ -125,8 +130,17 @@ public class FeedEntryService {
     }
 
     public void markStarredEntries(User user, Instant olderThan, Instant insertedBefore) {
+        lockStatuses(user);
         List<FeedEntryStatus> statuses = feedEntryStatusDAO.findStarred(user, null, null, -1, -1, null, false);
         markList(statuses, olderThan, insertedBefore);
+    }
+
+    /**
+     * Statuses are created the first time an entry is marked or starred. Concurrent requests of the same user have to
+     * wait here before looking for existing statuses, otherwise they could all try to create the same ones.
+     */
+    private void lockStatuses(User user) {
+        userDAO.lock(user);
     }
 
     private void markList(List<FeedEntryStatus> statuses, Instant olderThan, Instant insertedBefore) {
